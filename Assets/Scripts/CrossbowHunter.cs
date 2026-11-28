@@ -1,24 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Crossbow Hunter (Level 5) - a patient marksman who shoots from the fortress walls.
-/// Also used for the Crossbow ARMY soldiers: same script, just give them the "crossbow_army"
-/// override controller and lower stats.
-///
-/// Attack cycle (report 4.1.5 / 5.3):
-///   Idle -> Aim (crossbow raised + glint + click = warning) -> Shoot (bolt flies at Erik)
-///        -> Reload (crossbow lowered: THIS is the moment to hit him) -> Idle ...
-/// If Erik gets too close while the hunter is NOT reloading, the hunter jumps back to keep his distance,
-/// so the player has to wait for the reload to land his hits.
-///
-/// Setup: Rigidbody2D (Freeze Rotation Z), Collider2D, Animator (crossbow_hunter_spritesheet_0 or
-/// crossbow_army), Layer = Enemy. Drag the "CrossbowBolt" prefab into Bolt Prefab.
-///
-/// Animator parameters used (they already exist in the controller):
-///   Speed (float), Height (float), Grounded (bool), Aiming (bool), Shoot (trigger),
-///   Reloading (bool), Hit (trigger), Dead (bool)
-/// </summary>
-[RequireComponent(typeof(Rigidbody2D))]
 public class CrossbowHunter : MonoBehaviour, IDamageable
 {
     [Header("Stats")]
@@ -98,7 +79,7 @@ public class CrossbowHunter : MonoBehaviour, IDamageable
         startX = transform.position.x;
     }
 
-    // ------------------------------------------------------------------ brain (every frame)
+    // brain (every frame)
     void Update()
     {
         UpdateAnimator();
@@ -150,7 +131,7 @@ public class CrossbowHunter : MonoBehaviour, IDamageable
         }
     }
 
-    // ------------------------------------------------------------------ movement (physics)
+    // movement (physics)
     void FixedUpdate()
     {
         if (state == State.Dead) return;
@@ -171,7 +152,7 @@ public class CrossbowHunter : MonoBehaviour, IDamageable
         rb.velocity = new Vector2(vx, rb.velocity.y);
     }
 
-    // ------------------------------------------------------------------ actions
+    // actions
     void OnFirstSeeErik()
     {
         noticedErik = true;

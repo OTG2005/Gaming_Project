@@ -56,9 +56,9 @@ void Jump()
         GetComponent<Rigidbody2D>().velocity = new Vector2(GetComponent<Rigidbody2D>().velocity.x, jumpHeight);
     }
 
-anim.SetFloat("speed",Mathf.Abs(GetComponent<Rigidbody2D>().velocity.x));
-         anim.SetFloat("Height", (GetComponent<Rigidbody2D>().velocity.y));
-         anim.SetBool("grounded", isGrounded);
+        anim.SetFloat("Speed",Mathf.Abs(GetComponent<Rigidbody2D>().velocity.x));
+         anim.SetFloat("height", (GetComponent<Rigidbody2D>().velocity.y));
+         anim.SetBool("ground", isGrounded);
 
     }
     void FixedUpdate()

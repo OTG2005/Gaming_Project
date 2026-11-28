@@ -15,8 +15,9 @@ public class PlayerHealth : MonoBehaviour
     [Header("Lives")]
     public int startLives = 3;
     public float respawnDelay = 1f;        // pause before coming back at the checkpoint
-
+    
     [Header("Links")]
+    public bool useLevelManagerRespawn = false; // tick to use levelmanger.Respawnplayer() instead of RespawnManager
     public string movementScriptName = "PlayerController";
     public HealthBarUI healthBar;          // drag the HealthBar here
     public LivesUI livesUI;                // drag the Lives object here
@@ -30,6 +31,7 @@ public class PlayerHealth : MonoBehaviour
     SpriteRenderer sr;
     Behaviour movement;
     float invincibleTimer, stunTimer;
+    Vector3 startPosition;
 
     void Awake()
     {
@@ -38,6 +40,7 @@ public class PlayerHealth : MonoBehaviour
         movement = GetComponent(movementScriptName) as Behaviour;
         Health = maxHealth;
         Lives = startLives;
+        startPosition = transform.position;
     }
 
     void Start() { UpdateUI(); }
@@ -93,12 +96,42 @@ public class PlayerHealth : MonoBehaviour
 
         if (Lives > 0)
         {
+            if (useLevelManagerRespawn)
+            {
+                var lm = FindObjectOfType<levelmanger>();
+                if (lm != null) { StartCoroutine(RespawnViaLevelManager(lm)); return; }
+                Debug.LogError("PlayerHealth: useLevelManagerRespawn is enabled, but no levelmanger was found in the scene.");
+                return;
+            }
+
             var rm = FindObjectOfType<RespawnManager>();
-            if (rm != null) { rm.respawnDelay = respawnDelay; rm.RespawnWithFullHealth(); }
-            else Debug.LogError("PlayerHealth: no RespawnManager in the scene - add it to the Levelmanger object.");
+            if (rm != null)
+            {
+                rm.respawnDelay = respawnDelay;
+                rm.RespawnWithFullHealth();
+            }
+            else
+            {
+                var lm = FindObjectOfType<levelmanger>();
+                if (lm != null) StartCoroutine(RespawnViaLevelManager(lm));
+                else Debug.LogError("PlayerHealth: neither RespawnManager nor levelmanger found in the scene.");
+            }
         }
         else if (gameOver != null) gameOver.Show();
         else Debug.LogError("PlayerHealth: no lives left but Game Over is not linked.");
+    }
+
+    System.Collections.IEnumerator RespawnViaLevelManager(levelmanger lm)
+    {
+        if (sr != null) sr.enabled = false;
+        yield return new WaitForSecondsRealtime(respawnDelay);
+
+        if (lm.currentcheckpoint != null) lm.Respawnplayer();
+        else transform.position = startPosition;
+
+        rb.velocity = Vector2.zero;
+        if (sr != null) sr.enabled = true;
+        RestoreFull();
     }
 
     public void Heal(int amount)
