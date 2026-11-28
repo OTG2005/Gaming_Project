@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3904487051341755776}
   - component: {fileID: 2498153316556399040}
+  - component: {fileID: 3877579311564306351}
   m_Layer: 0
   m_Name: chekpoint
   m_TagString: Untagged
@@ -58,6 +59,18 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 1, y: 24.683252}
   m_EdgeRadius: 0
+--- !u!114 &3877579311564306351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 505368132301030056}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a56e06ed85043fa48acc931dd14c3339, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &3045682724906694963
 GameObject:
   m_ObjectHideFlags: 0
@@ -68,7 +81,6 @@ GameObject:
   m_Component:
   - component: {fileID: 8737070407264035723}
   - component: {fileID: 2000494954811399973}
-  - component: {fileID: 1973892603770253043}
   m_Layer: 0
   m_Name: CheckPoint_Red_Post
   m_TagString: Untagged
@@ -144,15 +156,3 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!114 &1973892603770253043
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3045682724906694963}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a56e06ed85043fa48acc931dd14c3339, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
