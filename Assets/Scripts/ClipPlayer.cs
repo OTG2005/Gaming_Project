@@ -44,4 +44,17 @@ public static class ClipPlayer
         voiceBusyUntil = Time.unscaledTime + clip.length;
         return true;
     }
+
+    /// Story voice lines (boss intro, "after army", 25/50/75% lines): always played, cuts the
+    /// previous story line short so two lines never talk over each other.
+    static AudioSource storySource;
+
+    public static AudioSource PlayStoryVoice(AudioClip clip, float volume = 1f)
+    {
+        if (clip == null) return null;
+        if (storySource != null) Object.Destroy(storySource.gameObject);
+        storySource = Play(clip, volume);
+        voiceBusyUntil = Time.unscaledTime + clip.length;   // other voices wait for it
+        return storySource;
+    }
 }

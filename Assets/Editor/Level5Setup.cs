@@ -13,12 +13,16 @@ using UnityEngine.UI;
 /// Safe to run again: it only adds what is missing and re-assigns the references.
 ///
 /// What it does:
-///  - Crossbow Hunter: Enemy layer/tag, Rigidbody2D, CrossbowHunter script, bolt prefab, fire point,
-///    glint, all sounds.
-///  - Warlord: Enemy layer/tag, Rigidbody2D, Warlord script, all sounds, a boss health bar on the Canvas.
-///  - Freya: Freya_Controller + FreyaCallout (with a speech bubble), linked to Erik.
+///  - Crossbow Hunter: Enemy layer/tag, Rigidbody2D, CrossbowHunter script, bolt prefab, fire point, glint.
+///  - Warlord: Enemy layer/tag, Rigidbody2D, Warlord script, a boss health bar on the Canvas.
+///  - Freya (Astrid): Freya_Controller + FreyaCallout (with a speech bubble), linked to Erik.
 ///  - Erik: health bar + lives UI linked. Adds a SoundManager (boss music).
-///  - Creates the CrossbowArmy and WarlordArmy prefabs and places a few soldiers on the ground.
+///  - Creates the CrossbowArmy and WarlordArmy prefabs.
+///  - The story: checkpoints sorted left to right = Checkpoint 0 (Erik's start), 1, 2, 3, 4.
+///      CrossbowScenario: meet at 1 (intro once), army of 4, fight at 2 (after-army line).
+///      WarlordScenario : meet at 3 (intro once), army of 6, fight at 4.
+///    The army trigger points (SpawnPoint) are linked to their army prefab; a Warlord army trigger
+///    point is created at checkpoint 3 if there isn't one yet.
 ///  - Adds Level_5 to File > Build Settings.
 /// </summary>
 public static class Level5Setup
@@ -124,7 +128,7 @@ public static class Level5Setup
             SetupBody(hunter, enemyLayer, ground, 3f);
             SetController(hunter, crossCtrl);
             var ch = GetOrAdd<CrossbowHunter>(hunter);
-            ConfigureHunter(ch, bolt, ground, freyaCallout, false);
+            ConfigureHunter(ch, bolt, ground, false);
             ch.firePoint = GetOrCreateChild(hunter.transform, "FirePoint", new Vector3(0.5f, 0.2f, 0f));
             ch.glint = CreateGlint(hunter.transform, new Vector3(0.5f, 0.2f, 0f));
             Dirty(ch);
@@ -139,6 +143,7 @@ public static class Level5Setup
             SetController(warlord, warCtrl);
             var w = GetOrAdd<Warlord>(warlord);
             ConfigureWarlord(w, ground, freyaCallout, true);
+            w.fadeOutWhenDefeated = false;
             if (canvas != null)
             {
                 var bossBar = GetOrCreateBossBar(canvas);
@@ -154,11 +159,9 @@ public static class Level5Setup
                                         crossArmyCtrl, enemyLayer, ground, 1.4f, new Vector2(0.8f, 1.5f), Vector2.zero, isCrossbow: true, bolt: bolt);
         var warArmy   = BuildArmyPrefab(WarArmyPrefab, "WarlordArmy", Chars + "warlord/warlord_army_spritesheet.png",
                                         warArmyCtrl, enemyLayer, ground, 1.9f, new Vector2(0.7f, 1.4f), new Vector2(0f, -0.15f), isCrossbow: false, bolt: bolt);
-        int sorting = hunter != null ? hunter.GetComponent<SpriteRenderer>().sortingOrder : 0;
-        Place(crossArmy, "CrossbowArmy (1)", 33f, all, ground, sorting);
-        Place(crossArmy, "CrossbowArmy (2)", 47f, all, ground, sorting);
-        Place(warArmy,   "WarlordArmy (1)",  57f, all, ground, sorting);
-        Place(warArmy,   "WarlordArmy (2)",  70f, all, ground, sorting);
+
+        // ---- the story: checkpoints, armies, boss scenarios
+        SetupScenarios(scene, all, hunter, warlord, crossArmy, warArmy, freyaCallout);
 
         // ---- music
         var sm = Object.FindObjectOfType<SoundManager>(true);
@@ -188,62 +191,168 @@ public static class Level5Setup
     }
 
     // ============================================================== characters
-    static void ConfigureHunter(CrossbowHunter ch, GameObject bolt, LayerMask ground, FreyaCallout freya, bool army)
+    static void ConfigureHunter(CrossbowHunter ch, GameObject bolt, LayerMask ground, bool army)
     {
         ch.boltPrefab = bolt;
         ch.groundLayer = ground;
-        ch.freya = freya;
         ch.spriteFacesRight = true;
-        ch.shootClip  = Clip(CrossDir + "Crossbow_Attack.wav");
-        ch.damageClip = Clip(CrossDir + "Crossbow_Damage.wav");
-        ch.tauntClip  = Clip(CrossDir + "Crossbow_taunt.wav");
         if (army)
         {
+            ch.waitForScenario = false;   // fights as soon as Erik is close
             ch.maxHealth = 25;            // one axe hit
             ch.noticeRange = 10f;
             ch.reloadTime = 1.8f;
-            ch.introClip = null;          // only the named hunter gives the long intro / defeat lines
-            ch.defeatClip = null;
+            ch.maxSpeed = 1.5f;
+            ch.fadeOutWhenDefeated = true;
         }
         else
         {
-            ch.introClip  = Clip(CrossDir + "CrossBow_Hunter_Intro.wav");
-            ch.defeatClip = Clip(CrossDir + "Crossbow_Defeat.wav");
+            ch.waitForScenario = true;    // the CrossbowScenario starts his fight
+            ch.maxHealth = 200;           // 8 axe hits: room for the 25 / 50 / 75 % lines
+            ch.noticeRange = 14f;
+            ch.fadeOutWhenDefeated = false;
         }
+        ch.damage = 10;
     }
 
     static void ConfigureWarlord(Warlord w, LayerMask ground, FreyaCallout freya, bool boss)
     {
         w.groundLayer = ground;
-        w.freya = freya;
+        w.freya = boss ? freya : null;
         w.spriteFacesRight = true;
         w.isBoss = boss;
-        w.attackClip = Clip(WarDir + "Warlord_Mid_Attack.wav");
-        w.damageClip = Clip(WarDir + "Warlord_Damage.wav");
+        w.damage = 10;
         if (boss)
         {
+            w.waitForScenario = true;     // the WarlordScenario starts his fight
             w.maxHealth = 250;            // 10 axe hits
+            w.maxSpeed = 3.5f;
             w.blockOutsideOpening = true;
             w.fadeOutWhenDefeated = false;
-            w.introClip       = Clip(WarDir + "Warlord_Intro.wav");
-            w.startAttackClip = Clip(WarDir + "Warlord_Initiate_Attck.wav");
-            w.defeatClip      = Clip(WarDir + "Warlord_Defeat.wav");
         }
         else
         {
             // a spear soldier of the Warlord's army: weaker, slower, no blocking, no boss bar
+            w.waitForScenario = false;
             w.maxHealth = 75;
             w.blockOutsideOpening = false;
             w.fadeOutWhenDefeated = true;
-            w.activateRange = 8f;
-            w.runSpeed = 2.8f;
+            w.activateRange = 12f;
+            w.maxSpeed = 2.8f;
             w.canJump = false;
             w.strikeDamage = 15; w.lungeDamage = 10; w.sweepDamage = 15;
             w.strikeWindup = 0.8f; w.lungeWindup = 0.7f; w.sweepWindup = 0.9f;
             w.recoverTime = 1.2f;
-            w.introClip = null; w.startAttackClip = null; w.defeatClip = null;
-            w.damageClip = null;          // the boss voice would sound odd on every soldier
         }
+    }
+
+    // ============================================================== story
+    static void SetupScenarios(Scene scene, List<GameObject> all, GameObject hunter, GameObject warlord,
+                               GameObject crossArmy, GameObject warArmy, FreyaCallout astrid)
+    {
+        // checkpoints left -> right. Checkpoint 0 = where Erik starts.
+        var cps = all.Where(g => g.name.StartsWith("CheckPoint_Red_Post"))
+                     .OrderBy(g => g.transform.position.x).Select(g => g.transform).ToList();
+        log.Add("Checkpoints found (left to right): " + string.Join(", ", cps.Select(c => c.name + " x=" + c.position.x.ToString("0.#"))));
+        if (cps.Count < 5) { log.Add("NEED 5 checkpoints (0 = start, 1-2 Crossbow, 3-4 Warlord) - scenarios NOT set up"); return; }
+
+        // ---- armies
+        var spawners = all.Select(g => g.GetComponent<SpawnPoint>()).Where(s => s != null).ToList();
+        SpawnPoint crossSpawner = spawners.FirstOrDefault(s => s.name == "ArmyTriggerPoints")
+                               ?? spawners.FirstOrDefault(s => s.enemy != null && s.enemy.name.StartsWith("CrossbowArmy"))
+                               ?? spawners.FirstOrDefault(s => !s.name.ToLower().Contains("warlord"));
+        SpawnPoint warSpawner = spawners.FirstOrDefault(s => s != crossSpawner && s.name.ToLower().Contains("warlord"))
+                             ?? spawners.FirstOrDefault(s => s != crossSpawner && s.enemy != null && s.enemy.name.StartsWith("WarlordArmy"));
+        if (crossSpawner == null) crossSpawner = CreateSpawner(scene, "ArmyTriggerPoints", cps[1].position.x, 13f);
+        if (warSpawner == null)   warSpawner   = CreateSpawner(scene, "WarlordArmyTriggerPoints", cps[3].position.x, 10f);
+
+        ConfigureSpawner(crossSpawner, crossArmy, 4);
+        ConfigureSpawner(warSpawner, warArmy, 6);
+        log.Add("Crossbow army: " + crossSpawner.name + " (4)   Warlord army: " + warSpawner.name + " (6)");
+
+        // ---- scenarios
+        if (hunter != null)
+        {
+            var sc = GetOrAdd<BossScenario>(GetOrCreateRoot(scene, all, "CrossbowScenario"));
+            sc.boss = hunter.GetComponent<CrossbowHunter>();
+            sc.army = crossSpawner;
+            sc.meetCheckpoint = cps[1];
+            sc.fightCheckpoint = cps[2];
+            sc.astrid = astrid;
+            sc.astridOnMeet = "The Crossbow Hunter!";
+            sc.astridOnFight = "Hit him while he reloads!";
+            sc.introClip     = Clip(CrossDir + "CrossBow_Hunter_Intro.wav");
+            sc.afterArmyClip = Clip(CrossDir + "Crossbow_After_Army.mp3");
+            sc.damage25Clip  = Clip(CrossDir + "Crossbow_Attack.wav");
+            sc.damage50Clip  = Clip(CrossDir + "Crossbow_taunt.wav");
+            sc.damage75Clip  = Clip(CrossDir + "Crossbow_Damage.wav");
+            sc.defeatClip    = Clip(CrossDir + "Crossbow_Defeat.wav");
+            Dirty(sc);
+            log.Add("CrossbowScenario: meet at " + cps[1].name + ", fight at " + cps[2].name);
+        }
+        if (warlord != null)
+        {
+            var sc = GetOrAdd<BossScenario>(GetOrCreateRoot(scene, all, "WarlordScenario"));
+            sc.boss = warlord.GetComponent<Warlord>();
+            sc.army = warSpawner;
+            sc.meetCheckpoint = cps[3];
+            sc.fightCheckpoint = cps[4];
+            sc.astrid = astrid;
+            sc.astridOnMeet = "That's the Warlord...";
+            sc.astridOnFight = "";
+            sc.introClip     = Clip(WarDir + "Warlord_Intro.wav");
+            // there is no "Warlord after army" recording yet: his "initiate attack" line is used
+            sc.afterArmyClip = Clip(WarDir + "Warlord_Initiate_Attck.wav");
+            sc.damage25Clip  = Clip(WarDir + "Warlord_Mid_Attack.wav");
+            sc.damage50Clip  = null;      // no Warlord taunt recording yet - drag one in when you have it
+            sc.damage75Clip  = Clip(WarDir + "Warlord_Damage.wav");
+            sc.defeatClip    = Clip(WarDir + "Warlord_Defeat.wav");
+            Dirty(sc);
+            log.Add("WarlordScenario: meet at " + cps[3].name + ", fight at " + cps[4].name + " (50% taunt clip empty)");
+        }
+    }
+
+    static void ConfigureSpawner(SpawnPoint s, GameObject armyPrefab, int count)
+    {
+        if (armyPrefab != null) s.enemy = armyPrefab.transform;
+        s.count = count;
+        s.spawnOnPlayerEnter = false;           // the BossScenario spawns it after the boss's intro
+        var c = s.GetComponent<Collider2D>();
+        if (c != null) c.isTrigger = true;
+        if (s.spawnPoint == null)
+        {
+            var child = s.transform.Find("SpawnPoint");
+            if (child == null) { child = new GameObject("SpawnPoint").transform; child.SetParent(s.transform, false); child.localPosition = new Vector3(10f, 0f, 0f); }
+            s.spawnPoint = child;
+        }
+        Dirty(s);
+    }
+
+    static SpawnPoint CreateSpawner(Scene scene, string name, float x, float spawnAhead)
+    {
+        var go = new GameObject(name);
+        SceneManager.MoveGameObjectToScene(go, scene);
+        go.transform.position = new Vector3(x - 0.3f, -2.63f, 0f);
+        var box = go.AddComponent<BoxCollider2D>();
+        box.isTrigger = true;
+        box.size = new Vector2(1f, 6f);
+        var s = go.AddComponent<SpawnPoint>();
+        var child = new GameObject("SpawnPoint").transform;
+        child.SetParent(go.transform, false);
+        child.localPosition = new Vector3(spawnAhead, 0f, 0f);
+        s.spawnPoint = child;
+        log.Add("Created " + name + " at x=" + x.ToString("0.#") + " (move its SpawnPoint child to where the army should appear)");
+        return s;
+    }
+
+    static GameObject GetOrCreateRoot(Scene scene, List<GameObject> all, string name)
+    {
+        var go = all.FirstOrDefault(g => g.name == name && g.transform.parent == null);
+        if (go != null) return go;
+        go = new GameObject(name);
+        SceneManager.MoveGameObjectToScene(go, scene);
+        all.Add(go);
+        return go;
     }
 
     static void SetupBody(GameObject go, int layer, LayerMask ground, float mass)
@@ -286,7 +395,7 @@ public static class Level5Setup
         if (isCrossbow)
         {
             var ch = go.AddComponent<CrossbowHunter>();
-            ConfigureHunter(ch, bolt, ground, null, true);
+            ConfigureHunter(ch, bolt, ground, true);
             ch.firePoint = GetOrCreateChild(go.transform, "FirePoint", new Vector3(0.45f, 0.15f, 0f));
             ch.glint = CreateGlint(go.transform, new Vector3(0.45f, 0.15f, 0f));
         }
@@ -300,25 +409,6 @@ public static class Level5Setup
         Object.DestroyImmediate(go);
         log.Add(name + " prefab saved: " + path);
         return prefab;
-    }
-
-    static void Place(GameObject prefab, string name, float x, List<GameObject> all, LayerMask ground, int sorting)
-    {
-        if (prefab == null || all.Any(g => g.name == name)) return;     // already placed
-        var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
-        go.name = name;
-        go.GetComponent<SpriteRenderer>().sortingOrder = sorting;
-
-        // stand on the ground below x
-        Physics2D.SyncTransforms();
-        var hit = Physics2D.Raycast(new Vector2(x, 30f), Vector2.down, 100f, ground);
-        float groundY = hit.collider != null ? hit.point.y : -3.45f;
-        var box = go.GetComponent<BoxCollider2D>();
-        float feet = (box.offset.y - box.size.y * 0.5f) * go.transform.localScale.y;
-        go.transform.position = new Vector3(x, groundY - feet + 0.05f, 0f);
-        PrefabUtility.RecordPrefabInstancePropertyModifications(go.transform);
-        PrefabUtility.RecordPrefabInstancePropertyModifications(go.GetComponent<SpriteRenderer>());
-        log.Add("Placed " + name + " at x=" + x);
     }
 
     // ============================================================== helpers

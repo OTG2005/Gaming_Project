@@ -107,8 +107,8 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 958875705
-  m_SortingLayer: 2
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
   m_SortingOrder: 0
   m_Sprite: {fileID: -1077575970, guid: 5e2228d5757b03741bdb84aad93c6c5e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -200,8 +200,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f3faa8e879eaa7234ad5cfbc1d74bd1c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  maxSpeed: 1.5
+  damage: 10
+  sr: {fileID: 0}
   maxHealth: 25
-  contactDamage: 10
+  spriteFacesRight: 1
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 8
+  waitForScenario: 0
+  scriptedMoveSpeed: 4.5
+  bossBarRoot: {fileID: 0}
+  bossBar: {fileID: 0}
+  fadeOutWhenDefeated: 1
+  defeatSfx: {fileID: 0}
   noticeRange: 10
   aimHeight: 0.6
   boltPrefab: {fileID: 5227187956926094896, guid: 30f47f35d0380cfbcadd40e92c34bf1c, type: 3}
@@ -215,19 +227,9 @@ MonoBehaviour:
   retreatCooldown: 2.5
   patrol: 0
   patrolDistance: 2
-  walkSpeed: 1.5
-  groundLayer:
-    serializedVersion: 2
-    m_Bits: 8
-  introClip: {fileID: 0}
-  shootClip: {fileID: 8300000, guid: 06626e8772830a542bfaf078c63ead50, type: 3}
-  damageClip: {fileID: 8300000, guid: 729cf47e5b6fdd542bf76cf1f1f0ada7, type: 3}
-  defeatClip: {fileID: 0}
-  tauntClip: {fileID: 8300000, guid: b4edd049648834b45bbe605737d1a8f7, type: 3}
+  shootSfx: {fileID: 0}
+  hurtSfx: {fileID: 0}
   glint: {fileID: 2123479336332929846}
-  freya: {fileID: 0}
-  spriteFacesRight: 1
-  fadeOutWhenDefeated: 1
 --- !u!1 &8318264723125885766
 GameObject:
   m_ObjectHideFlags: 0

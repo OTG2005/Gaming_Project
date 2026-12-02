@@ -6,7 +6,8 @@ using UnityEngine;
 ///
 /// What she does every frame:
 ///   1. If Erik is far away (fell behind, or Erik respawned at a checkpoint) -> she appears next to him.
-///   2. If a hunter is close to her AND close to Erik -> she runs to it and swings her sword.
+///   2. If ANY enemy is within her engage range -> she goes and fights it, and does NOT follow
+///      Erik (or teleport to him) until no enemies are left in that range.
 ///   3. Otherwise she follows Erik, staying a little behind him, and jumps when Erik is higher,
 ///      when a wall is in her way, or to cross a gap Erik already crossed.
 ///
@@ -31,8 +32,8 @@ public class Freya_Controller : MonoBehaviour
 
     [Header("Fighting")]
     public LayerMask enemyLayers;           // tick "Enemy"
-    public float engageRange = 6f;          // looks for hunters this close to her...
-    public float leashRange = 8f;           // ...that are also this close to Erik (she never runs off alone)
+    public float engageRange = 9f;          // any enemy this close to her -> she goes and fights it
+    public float maxHeightDifference = 4f;  // ignores enemies far above / below her (other platforms)
     public float attackRange = 1.3f;
     public int damage = 15;                 // a bit weaker than Erik's axe (25)
     public float attackCooldown = 0.9f;
@@ -89,14 +90,15 @@ public class Freya_Controller : MonoBehaviour
         if (jumpTimer > 0f) jumpTimer -= Time.deltaTime;
         if (hitReactTimer > 0f) hitReactTimer -= Time.deltaTime;
 
-        // Erik is respawning (his object is switched off for a moment) -> just wait
-        if (!player.gameObject.activeInHierarchy) { target = null; return; }
-
-        // 1. too far from Erik -> appear next to him
-        if (Vector2.Distance(transform.position, player.position) > teleportDistance) { TeleportToErik(); return; }
-
-        // 2. pick a hunter to fight
+        // 1. pick an enemy to fight (she fights even while Erik is away / respawning)
         target = FindTarget();
+
+        // 2. nothing to fight: Erik is respawning -> wait; Erik too far -> appear next to him
+        if (target == null)
+        {
+            if (!player.gameObject.activeInHierarchy) return;
+            if (Vector2.Distance(transform.position, player.position) > teleportDistance) { TeleportToErik(); return; }
+        }
         if (target != null)
         {
             float dx = target.position.x - transform.position.x;
@@ -108,8 +110,9 @@ public class Freya_Controller : MonoBehaviour
     // ------------------------------------------------------------------ movement (physics)
     void FixedUpdate()
     {
-        if (player == null || !player.gameObject.activeInHierarchy) { StopX(); return; }
+        if (player == null) { StopX(); return; }
         if (hitReactTimer > 0f) return;                    // being knocked back
+        if (target == null && !player.gameObject.activeInHierarchy) { StopX(); return; }
 
         float goalX, speed = runSpeed;
         if (target != null)
@@ -144,9 +147,13 @@ public class Freya_Controller : MonoBehaviour
         float bestDist = float.MaxValue;
         foreach (var hit in Physics2D.OverlapCircleAll(transform.position, engageRange, enemyLayers))
         {
-            // only things that can be hit (hunters), and only near Erik
+            // only things that can be hit: living enemies that are really fighting
+            // (not a boss who is still talking / waiting for his fight, not a crossbow bolt)
             if (hit.GetComponentInParent<IDamageable>() == null) continue;
-            if (Vector2.Distance(hit.transform.position, player.position) > leashRange) continue;
+            var enemy = hit.GetComponentInParent<EnemyController>();
+            if (enemy != null && !enemy.IsTargetable) continue;
+            if (hit.GetComponentInParent<CrossbowBolt>() != null) continue;
+            if (Mathf.Abs(hit.transform.position.y - transform.position.y) > maxHeightDifference) continue;
             float d = Vector2.Distance(transform.position, hit.transform.position);
             if (d < bestDist) { bestDist = d; best = hit.transform; }
         }
@@ -186,7 +193,7 @@ public class Freya_Controller : MonoBehaviour
     bool ShouldJump(float move)
     {
         // Erik is standing higher than her and close (e.g. on a ledge / fortress step)
-        if (player.position.y - transform.position.y > 1.2f && Mathf.Abs(player.position.x - transform.position.x) < 4f) return true;
+        if (target == null && player.position.y - transform.position.y > 1.2f && Mathf.Abs(player.position.x - transform.position.x) < 4f) return true;
         // a wall is in her way
         if (WallAhead(move)) return true;
         // a gap in front of her, and Erik (or her target) is on the other side

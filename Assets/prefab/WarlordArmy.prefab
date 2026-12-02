@@ -167,12 +167,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ce1268c9c8052e3ffec3fee8ed2305d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  maxSpeed: 2.8
+  damage: 10
+  sr: {fileID: 0}
+  maxHealth: 75
+  spriteFacesRight: 1
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 8
+  waitForScenario: 0
+  scriptedMoveSpeed: 4.5
+  bossBarRoot: {fileID: 0}
+  bossBar: {fileID: 0}
+  fadeOutWhenDefeated: 1
+  defeatSfx: {fileID: 0}
   isBoss: 0
   blockOutsideOpening: 0
-  maxHealth: 75
-  contactDamage: 10
-  activateRange: 8
-  runSpeed: 2.8
+  activateRange: 12
   canJump: 0
   jumpSpeed: 9
   closeRange: 2.5
@@ -194,20 +205,6 @@ MonoBehaviour:
   restTime: 0.6
   staggerTime: 0.4
   angryWindupMultiplier: 0.75
-  bossBarRoot: {fileID: 0}
-  bossBar: {fileID: 0}
-  introClip: {fileID: 0}
-  startAttackClip: {fileID: 0}
-  attackClip: {fileID: 8300000, guid: 965bde201acdedd46aeba2a2245f27bf, type: 3}
-  damageClip: {fileID: 0}
-  defeatClip: {fileID: 0}
-  blockClip: {fileID: 0}
-  onDefeated:
-    m_PersistentCalls:
-      m_Calls: []
-  fadeOutWhenDefeated: 1
+  attackSfx: {fileID: 0}
+  blockSfx: {fileID: 0}
   freya: {fileID: 0}
-  spriteFacesRight: 1
-  groundLayer:
-    serializedVersion: 2
-    m_Bits: 8
