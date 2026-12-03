@@ -35,6 +35,9 @@ public class CrossbowHunter : EnemyController
     public Vector2 retreatJump = new Vector2(4f, 6f);
     public float retreatCooldown = 2.5f;
 
+    [Header("Getting hit")]
+    public float hurtTime = 0.45f;          // he plays his Hurt (damage) animation and can't act for this long
+
     [Header("Patrol (army only, optional)")]
     public bool patrol = false;
     public float patrolDistance = 2f;
@@ -46,7 +49,7 @@ public class CrossbowHunter : EnemyController
     [Header("Optional")]
     public SpriteRenderer glint;            // flashes while aiming
 
-    enum State { Idle, Aim, Reload, Retreat }
+    enum State { Idle, Aim, Reload, Retreat, Hurt }
     State state = State.Idle;
 
     float timer, shotTimer, retreatTimer, startX;
@@ -116,6 +119,10 @@ public class CrossbowHunter : EnemyController
             case State.Retreat:
                 if (timer <= 0f && grounded) state = State.Idle;
                 break;
+
+            case State.Hurt:
+                if (timer <= 0f) state = State.Idle;
+                break;
         }
     }
 
@@ -125,6 +132,7 @@ public class CrossbowHunter : EnemyController
         if (DoScriptedMove()) return;                  // the scenario is walking him somewhere
         if (!FightStarted) { rb.velocity = new Vector2(0f, rb.velocity.y); return; }
         if (state == State.Retreat) return;            // keep the speed of the jump
+        if (state == State.Hurt) { rb.velocity = new Vector2(0f, rb.velocity.y); return; }
 
         float vx = 0f;
         if (state == State.Idle && patrol && !SeesErik())
@@ -188,9 +196,26 @@ public class CrossbowHunter : EnemyController
     // ------------------------------------------------------------------ getting hit
     protected override void OnHurt(Vector2 from)
     {
-        base.OnHurt(from);                     // Hurt animation
         ClipPlayer.Play(hurtSfx);
         if (state == State.Aim) CancelAim();   // being hit spoils the shot
+
+        // Always show the damage (Hurt) animation. Playing the state directly instead of only
+        // setting the "Hit" trigger, because the Any State -> Jumping / Aim transitions could
+        // otherwise skip it in the same frame.
+        if (anim != null)
+        {
+            anim.ResetTrigger("Hit");
+            if (anim.HasState(0, Animator.StringToHash("Hurt"))) anim.Play("Hurt", 0, 0f);
+            else anim.SetTrigger("Hit");
+        }
+
+        // a hit while reloading doesn't skip the reload (that is still Erik's window)
+        if (state != State.Reload)
+        {
+            state = State.Hurt;
+            timer = hurtTime;
+            shotTimer = Mathf.Max(shotTimer, timeBetweenShots);
+        }
     }
 
     protected override void Die()

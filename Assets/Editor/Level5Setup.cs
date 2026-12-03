@@ -23,6 +23,9 @@ using UnityEngine.UI;
 ///      WarlordScenario : meet at 3 (intro once), army of 6, fight at 4.
 ///    The army trigger points (SpawnPoint) are linked to their army prefab; a Warlord army trigger
 ///    point is created at checkpoint 3 if there isn't one yet.
+///  - Lab 9 dialogue: a Dialogue Panel (text + Next button) on the Canvas, a DialogueManager, and
+///    an NPCDialogue on each boss with his intro cut into parts (Intro_Parts folders).
+///  - Erik: crouch, and the crossbow he gets from the Crossbow Hunter (PlayerWeapon + PlayerShooting).
 ///  - Adds Level_5 to File > Build Settings.
 /// </summary>
 public static class Level5Setup
@@ -78,6 +81,12 @@ public static class Level5Setup
             Dirty(erikHealth);
             log.Add("Erik: health bar " + (bar != null) + ", lives " + (lives != null) + ", game over " + (gameOver != null));
         }
+
+        // ---- Erik: crouch + crossbow (given by the Crossbow Hunter when he is defeated)
+        SetupErikWeapons(erik);
+
+        // ---- Lab 9 dialogue box
+        var dialogue = SetupDialogueUI(scene, all, canvas, erik);
 
         // ---- shared assets
         var bolt = AssetDatabase.LoadAssetAtPath<GameObject>(BoltPrefab);
@@ -161,7 +170,7 @@ public static class Level5Setup
                                         warArmyCtrl, enemyLayer, ground, 1.9f, new Vector2(0.7f, 1.4f), new Vector2(0f, -0.15f), isCrossbow: false, bolt: bolt);
 
         // ---- the story: checkpoints, armies, boss scenarios
-        SetupScenarios(scene, all, hunter, warlord, crossArmy, warArmy, freyaCallout);
+        SetupScenarios(scene, all, hunter, warlord, crossArmy, warArmy, freyaCallout, dialogue);
 
         // ---- music
         var sm = Object.FindObjectOfType<SoundManager>(true);
@@ -248,7 +257,7 @@ public static class Level5Setup
 
     // ============================================================== story
     static void SetupScenarios(Scene scene, List<GameObject> all, GameObject hunter, GameObject warlord,
-                               GameObject crossArmy, GameObject warArmy, FreyaCallout astrid)
+                               GameObject crossArmy, GameObject warArmy, FreyaCallout astrid, Dialogue dialogue)
     {
         // checkpoints left -> right. Checkpoint 0 = where Erik starts.
         var cps = all.Where(g => g.name.StartsWith("CheckPoint_Red_Post"))
@@ -287,6 +296,8 @@ public static class Level5Setup
             sc.damage50Clip  = Clip(CrossDir + "Crossbow_taunt.wav");
             sc.damage75Clip  = Clip(CrossDir + "Crossbow_Damage.wav");
             sc.defeatClip    = Clip(CrossDir + "Crossbow_Defeat.wav");
+            sc.giveErikCrossbow = true;   // he gives Erik his crossbow for the Warlord fight
+            sc.introDialogue = SetupIntroDialogue(hunter, dialogue, CrossDir + "Intro_Parts/Crossbow_Intro_", CrossbowIntroText);
             Dirty(sc);
             log.Add("CrossbowScenario: meet at " + cps[1].name + ", fight at " + cps[2].name);
         }
@@ -307,9 +318,211 @@ public static class Level5Setup
             sc.damage50Clip  = null;      // no Warlord taunt recording yet - drag one in when you have it
             sc.damage75Clip  = Clip(WarDir + "Warlord_Damage.wav");
             sc.defeatClip    = Clip(WarDir + "Warlord_Defeat.wav");
+            sc.giveErikCrossbow = false;
+            sc.introDialogue = SetupIntroDialogue(warlord, dialogue, WarDir + "Intro_Parts/Warlord_Intro_", WarlordIntroText);
             Dirty(sc);
             log.Add("WarlordScenario: meet at " + cps[3].name + ", fight at " + cps[4].name + " (50% taunt clip empty)");
         }
+    }
+
+    // ============================================================== Lab 9 dialogue
+    // One sentence per part of the recording (the intro .wav was cut at its pauses into 6 parts).
+    // These texts are placeholders written for the scene - change them in the boss's NPCDialogue
+    // (Inspector) so they match exactly what he says. Running the setup again keeps your edits.
+    static readonly string[] CrossbowIntroText =
+    {
+        "Crossbow Hunter: Well, well... the boy from Sherholm, still chasing dragons.",
+        "Crossbow Hunter: You climbed all the way up to the Warlord's fortress. Brave. Stupid, but brave.",
+        "Crossbow Hunter: These walls belong to me.",
+        "Crossbow Hunter: Nobody gets past.",
+        "Crossbow Hunter: My men will take care of you first...",
+        "Crossbow Hunter: ...and whatever is left of you, my bolts will finish!",
+    };
+    static readonly string[] WarlordIntroText =
+    {
+        "Warlord: So you are the one.",
+        "Warlord: You beat my hunters and took their crossbow.",
+        "Warlord: Impressive.",
+        "Warlord: But the dragon in that cage is mine, and so is everything north of the sea.",
+        "Warlord: My soldiers will break you.",
+        "Warlord: And if they fail... my spear will not!",
+    };
+
+    static Dialogue SetupDialogueUI(Scene scene, List<GameObject> all, Canvas canvas, GameObject erik)
+    {
+        // the panel / text you already made are used when they exist ("DialoguePanel", "DialogueSentences")
+        var panelT = all.Where(g => g != null && (g.name == "DialoguePanel" || g.name == "Dialogue Panel") && g.GetComponent<RectTransform>() != null)
+                        .Select(g => g.transform).FirstOrDefault();
+        if (panelT != null && panelT.GetComponentInParent<Canvas>(true) != null) canvas = panelT.GetComponentInParent<Canvas>(true);
+        if (canvas == null) { log.Add("No Canvas - Dialogue Panel NOT made"); return null; }
+
+        // ---- Exercise #25: Panel (dark grey, alpha 245)
+        GameObject panel = panelT != null ? panelT.gameObject : new GameObject("Dialogue Panel", typeof(RectTransform), typeof(Image));
+        if (panelT == null)
+        {
+            panel.transform.SetParent(canvas.transform, false);
+            var img = panel.GetComponent<Image>();
+            img.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Background.psd");
+            img.type = Image.Type.Sliced;
+            img.color = new Color32(40, 40, 40, 245);
+            var rt = panel.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
+            rt.pivot = new Vector2(0.5f, 0f);
+            rt.anchoredPosition = new Vector2(0f, 40f);
+            rt.sizeDelta = new Vector2(900f, 160f);
+        }
+
+        // ---- TextMeshPro - Text, a bit smaller than the panel
+        TextMeshProUGUI text = panel.GetComponentsInChildren<TextMeshProUGUI>(true)
+                                    .FirstOrDefault(t => t.name == "DialogueSentences" || t.name == "Dialogue Sentences");
+        if (text == null)
+            text = all.Where(g => g != null && (g.name == "DialogueSentences" || g.name == "Dialogue Sentences"))
+                      .Select(g => g.GetComponent<TextMeshProUGUI>()).FirstOrDefault(t => t != null);
+        if (text == null)
+        {
+            text = new GameObject("Dialogue Sentences", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            text.transform.SetParent(panel.transform, false);
+            var rt = text.rectTransform;
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(24f, 46f); rt.offsetMax = new Vector2(-24f, -18f);
+            text.fontSize = 28;
+            text.color = Color.white;
+            text.alignment = TextAlignmentOptions.TopLeft;
+            text.enableWordWrapping = true;
+            text.text = "";
+        }
+
+        // ---- Button "Next"
+        var buttonT = panel.transform.Find("Continue Button");
+        GameObject button = buttonT != null ? buttonT.gameObject : null;
+        if (button == null)
+        {
+            button = new GameObject("Continue Button", typeof(RectTransform), typeof(Image), typeof(Button));
+            button.transform.SetParent(panel.transform, false);
+            var img = button.GetComponent<Image>();
+            img.sprite = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
+            img.type = Image.Type.Sliced;
+            var rt = button.GetComponent<RectTransform>();
+            rt.anchorMin = rt.anchorMax = new Vector2(1f, 0f);
+            rt.pivot = new Vector2(1f, 0f);
+            rt.anchoredPosition = new Vector2(-14f, 10f);
+            rt.sizeDelta = new Vector2(130f, 36f);
+            var label = new GameObject("Text", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            label.transform.SetParent(button.transform, false);
+            label.rectTransform.anchorMin = Vector2.zero; label.rectTransform.anchorMax = Vector2.one;
+            label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
+            label.text = "Next";
+            label.fontSize = 22;
+            label.color = new Color32(40, 40, 40, 255);
+            label.alignment = TextAlignmentOptions.Center;
+        }
+
+        // small hint: the keys that skip
+        if (panel.transform.Find("Skip Hint") == null)
+        {
+            var hint = new GameObject("Skip Hint", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            hint.transform.SetParent(panel.transform, false);
+            var rt = hint.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
+            rt.pivot = new Vector2(0f, 0f);
+            rt.anchoredPosition = new Vector2(24f, 12f);
+            rt.sizeDelta = new Vector2(400f, 30f);
+            hint.text = "Enter / E - skip";
+            hint.fontSize = 18;
+            hint.color = new Color(1f, 1f, 1f, 0.55f);
+        }
+
+        // ---- EventSystem (needed for the button click)
+        if (Object.FindObjectOfType<UnityEngine.EventSystems.EventSystem>(true) == null)
+        {
+            var es = new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem), typeof(UnityEngine.EventSystems.StandaloneInputModule));
+            SceneManager.MoveGameObjectToScene(es, scene);
+            log.Add("EventSystem added");
+        }
+
+        // ---- DialogueManager object (yours if it exists). The old DialogueManager script on it is
+        //      switched off - the Dialogue script below does the same job plus the voice parts.
+        var dlg = Object.FindObjectOfType<Dialogue>(true);
+        if (dlg == null)
+        {
+            var go = all.FirstOrDefault(g => g != null && g.name == "DialogueManager" && g.transform.parent == null);
+            if (go == null) { go = new GameObject("DialogueManager"); SceneManager.MoveGameObjectToScene(go, scene); }
+            dlg = go.AddComponent<Dialogue>();
+        }
+        var oldManager = dlg.GetComponent<DialogueManager>();
+        if (oldManager != null)
+        {
+            if (oldManager.typingSpeed > 0f) dlg.typingSpeed = oldManager.typingSpeed;
+            oldManager.enabled = false;
+            Dirty(oldManager);
+            log.Add("DialogueManager: old DialogueManager component switched off, the Dialogue script (Lab 9 + voice) is used");
+        }
+        dlg.textDisplay = text;
+        dlg.continueButton = button;
+        dlg.dialogueBox = panel;
+        dlg.playerRB = erik.GetComponent<Rigidbody2D>();
+        if (dlg.typingSpeed <= 0f) dlg.typingSpeed = 0.02f;
+        Dirty(dlg);
+
+        // ---- Exercise #25: the Next button's OnClick() -> Dialogue.NextSentence()
+        var btn = button.GetComponent<Button>();
+        bool linked = false;
+        for (int i = 0; i < btn.onClick.GetPersistentEventCount(); i++)
+            if (btn.onClick.GetPersistentTarget(i) == dlg && btn.onClick.GetPersistentMethodName(i) == "NextSentence") linked = true;
+        if (!linked) UnityEditor.Events.UnityEventTools.AddPersistentListener(btn.onClick, dlg.NextSentence);
+        Dirty(btn);
+
+        panel.SetActive(false);
+        log.Add("Dialogue Panel + DialogueManager (Lab 9) ready");
+        return dlg;
+    }
+
+    static NPCDialogue SetupIntroDialogue(GameObject boss, Dialogue manager, string partPrefix, string[] text)
+    {
+        var parts = new List<AudioClip>();
+        for (int i = 1; ; i++)
+        {
+            var c = AssetDatabase.LoadAssetAtPath<AudioClip>(partPrefix + i + ".wav");
+            if (c == null) break;
+            parts.Add(c);
+        }
+        if (parts.Count == 0) { log.Add("Intro parts not found: " + partPrefix + "1.wav (the full intro clip is used instead)"); return null; }
+
+        var npc = GetOrAdd<NPCDialogue>(boss);
+        npc.dialogueManager = manager;
+        npc.voiceParts = parts.ToArray();
+        npc.triggerOnEnter = false;                 // the BossScenario starts it
+        if (npc.dialogue == null || npc.dialogue.Length != parts.Count || npc.dialogue.All(string.IsNullOrEmpty))
+            npc.dialogue = text.Take(parts.Count).Concat(Enumerable.Repeat("", Mathf.Max(0, parts.Count - text.Length))).ToArray();
+        Dirty(npc);
+        log.Add(boss.name + ": intro dialogue with " + parts.Count + " voice parts");
+        return npc;
+    }
+
+    // ============================================================== Erik's weapons
+    static void SetupErikWeapons(GameObject erik)
+    {
+        if (AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(ErikAnimationBuilder.CrossCtrl) == null)
+            ErikAnimationBuilder.Build();
+
+        var crouch = GetOrAdd<PlayerCrouch>(erik);
+        crouch.groundLayer = LayerMask.GetMask("Ground");
+        Dirty(crouch);
+
+        var shoot = GetOrAdd<PlayerShooting>(erik);
+        shoot.shootingPoint = GetOrCreateChild(erik.transform, "ShootingPoint", new Vector3(1.6f, 0.35f, 0f));
+        shoot.bullet = AssetDatabase.LoadAssetAtPath<GameObject>(ErikAnimationBuilder.BoltPrefabPath);
+        shoot.sr = erik.GetComponent<SpriteRenderer>();
+        Dirty(shoot);
+
+        var weapon = GetOrAdd<PlayerWeapon>(erik);
+        var anim = erik.GetComponent<Animator>();
+        if (anim != null && !(anim.runtimeAnimatorController is AnimatorOverrideController))
+            weapon.axeController = anim.runtimeAnimatorController;
+        weapon.crossbowController = AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(ErikAnimationBuilder.CrossCtrl);
+        weapon.startWithCrossbow = false;
+        Dirty(weapon);
+        log.Add("Erik: crouch (S / Down), crossbow after the Crossbow Hunter (bolt " + (shoot.bullet != null) + ", sheet " + (weapon.crossbowController != null) + ")");
     }
 
     static void ConfigureSpawner(SpawnPoint s, GameObject armyPrefab, int count)
