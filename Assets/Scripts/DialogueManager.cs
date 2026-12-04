@@ -28,7 +28,7 @@ public class DialogueManager : MonoBehaviour
     {
         dialogueBox.SetActive(true);
         playerRb.constraints = RigidbodyConstraints2D.FreezePositionX | RigidbodyConstraints2D.FreezePositionY ;
-        foreach (char letter in dialoguesentences[index].ToCharArray())
+        foreach (char letter in dialoguesentences[index].ToCharArray()) 
         {
             textDisplay.text += letter;
             yield return new WaitForSeconds(typingSpeed);
@@ -48,6 +48,8 @@ public class DialogueManager : MonoBehaviour
         {
             textDisplay.text = "";
             dialogueBox.SetActive(false);
+            this.dialoguesentences = null;
+            index = 0;
             playerRb.constraints = RigidbodyConstraints2D.None;
             playerRb.constraints = RigidbodyConstraints2D.FreezeRotation;
         }
