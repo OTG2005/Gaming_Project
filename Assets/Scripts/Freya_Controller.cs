@@ -37,10 +37,7 @@ public class Freya_Controller : MonoBehaviour
     public float attackRange = 1.3f;
     public int damage = 15;                 // a bit weaker than Erik's axe (25)
     public float attackCooldown = 0.9f;
-    [Tooltip("Name of her attack state in the Animator. She only deals damage while this animation plays.")]
-    public string attackStateName = "Freya_Attack";
-    [Range(0f, 1f)]
-    public float hitMoment = 0.4f;          // how far into the attack animation the swing lands (0..1)
+    public float hitDelay = 0.25f;          // wait until the sword swing lands in the animation
 
     [Header("Ground")]
     public LayerMask groundLayer;           // tick "Ground"
@@ -52,8 +49,6 @@ public class Freya_Controller : MonoBehaviour
     Rigidbody2D rb; SpriteRenderer sr; Animator anim; Collider2D col;
     Transform target;                       // the hunter she is fighting right now
     float attackTimer, jumpTimer, hitReactTimer;
-    bool attackQueued, hitDone;             // she asked for the attack animation / the swing already landed
-    float attackQueuedTime;
     bool grounded;
 
     void Reset()
@@ -88,7 +83,6 @@ public class Freya_Controller : MonoBehaviour
     void Update()
     {
         UpdateAnimator();
-        UpdateAttackAnimation();
         if (player == null) return;
 
         grounded = IsGrounded();
@@ -169,30 +163,8 @@ public class Freya_Controller : MonoBehaviour
     void StartAttack()
     {
         attackTimer = attackCooldown;
-        if (anim == null) return;           // no animation = no damage
-        anim.SetTrigger("Attack");
-        attackQueued = true;
-        hitDone = false;
-        attackQueuedTime = Time.time;
-    }
-
-    /// Damage is ONLY dealt while her attack animation is really playing: when the Attack state
-    /// reaches "Hit Moment" the swing lands once. If the animation never starts (she got hit,
-    /// jumped...) the attack does nothing.
-    void UpdateAttackAnimation()
-    {
-        if (anim == null || !attackQueued) return;
-        var st = anim.GetCurrentAnimatorStateInfo(0);
-        if (st.IsName(attackStateName))
-        {
-            if (!hitDone && st.normalizedTime >= hitMoment) { hitDone = true; DoHit(); }
-            if (st.normalizedTime >= 1f) attackQueued = false;          // animation finished
-        }
-        else if (hitDone || Time.time - attackQueuedTime > 0.6f)
-        {
-            attackQueued = false;                                       // left the state / never started
-            anim.ResetTrigger("Attack");
-        }
+        if (anim != null) anim.SetTrigger("Attack");
+        Invoke(nameof(DoHit), hitDelay);
     }
 
     void DoHit()
@@ -212,8 +184,7 @@ public class Freya_Controller : MonoBehaviour
     {
         if (((1 << c.gameObject.layer) & enemyLayers.value) == 0 || hitReactTimer > 0f) return;
         hitReactTimer = 0.4f;
-        attackQueued = false;                       // a hit cancels her swing
-        if (anim != null) { anim.ResetTrigger("Attack"); anim.SetTrigger("Hit"); }
+        if (anim != null) anim.SetTrigger("Hit");
         float away = Mathf.Sign(transform.position.x - c.transform.position.x);
         rb.velocity = new Vector2(away * 3f, 3f);
     }

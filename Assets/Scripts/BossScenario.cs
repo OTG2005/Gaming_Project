@@ -6,15 +6,13 @@ using UnityEngine.Events;
 /// The story of one boss in Level 5 (one BossScenario for the Crossbow Hunter, one for the Warlord).
 ///
 ///  1. MEET     Erik reaches the "meet" checkpoint -> the boss comes into view and says his intro
-///              (ONLY ONCE - meeting him again later never repeats it). The intro is a Lab 9
-///              dialogue (NPCDialogue on the boss): text box + the voice cut into parts, Enter / E skips.
+///              (ONLY ONCE - meeting him again later never repeats it).
 ///  2. LEAVE    The boss walks away to his waiting spot (he can't be hit and doesn't fight yet).
 ///  3. ARMY     His army (SpawnPoint) appears: all soldiers at once, and they fight Erik.
-///  4. FIGHT    The army is beaten and Erik SEES the boss again (he is on screen, or Erik reached the
-///              "fight" checkpoint) -> "after army" voice line, then the boss fight starts.
+///  4. FIGHT    Erik reaches the "fight" checkpoint (after beating the army) -> "after army" voice
+///              line, then the boss fight starts.
 ///  5. VOICES   Damage done to the boss: 25% -> attack line, 50% -> taunt line, 75% -> damage line.
 ///  6. DEFEAT   Defeat line, then onBossDefeated (hook the cutscene here) / the cutscene object is switched on.
-///              Crossbow Hunter: he gives Erik his crossbow (Give Erik Crossbow).
 ///
 /// Put it on an empty object (e.g. "CrossbowScenario"). "Dragon Hunt > Setup Level 5" fills it in.
 /// Checkpoint 0 is where Erik starts; the Crossbow uses checkpoints 1 and 2, the Warlord 3 and 4.
@@ -37,10 +35,8 @@ public class BossScenario : MonoBehaviour
     public float appearDistance = 11f;      // if he is far away he appears here (just off screen) and walks in
     public float armyDelay = 0.6f;          // after he starts leaving, the army comes
     public bool requireArmyCleared = true;  // the fight only starts when the whole army is defeated
-    public float seeDistance = 14f;         // Erik "sees" the boss when he is on screen and this close
 
     [Header("Voice lines")]
-    public NPCDialogue introDialogue;       // Lab 9 dialogue for the intro (if empty, Intro Clip is played)
     public AudioClip introClip;             // at the meet checkpoint (once)
     public AudioClip afterArmyClip;         // at the fight checkpoint
     public AudioClip damage25Clip;          // 25% of his health gone  (attack voice)
@@ -56,7 +52,6 @@ public class BossScenario : MonoBehaviour
     [Header("When the boss is defeated")]
     public GameObject cutscene;             // switched ON after the defeat line (leave empty for now)
     public float cutsceneDelay = 1.5f;
-    public bool giveErikCrossbow = false;   // Crossbow Hunter: Erik gets his crossbow when he is defeated
     public UnityEvent onBossDefeated = new UnityEvent();
 
     public enum Stage { WaitingForMeet, Meeting, ArmyFight, WaitingForFight, Fight, Defeated }
@@ -78,17 +73,6 @@ public class BossScenario : MonoBehaviour
         boss.onDamaged += OnBossDamaged;
         boss.onDied += OnBossDied;
         StartCoroutine(Run());
-    }
-
-    /// The boss is on the screen and not too far from Erik.
-    bool ErikSeesBoss()
-    {
-        if (player == null || !player.gameObject.activeInHierarchy || boss == null) return false;
-        if (Vector2.Distance(player.position, boss.transform.position) > seeDistance) return false;
-        var cam = Camera.main;
-        if (cam == null) return true;
-        Vector3 v = cam.WorldToViewportPoint(boss.transform.position);
-        return v.z > 0f && v.x > 0.02f && v.x < 0.98f && v.y > 0f && v.y < 1f;
     }
 
     bool ErikAt(Transform checkpoint)
@@ -117,18 +101,9 @@ public class BossScenario : MonoBehaviour
             for (float t = 0f; t < 4f && boss.IsMoving; t += Time.deltaTime) yield return null;
             boss.LookAtPlayer();
 
-            if (introDialogue != null && introDialogue.StartDialogue())
-            {
-                // Lab 9 dialogue: wait until the last sentence is closed (Enter / E skips parts)
-                while (introDialogue.IsPlaying) yield return null;
-                if (!string.IsNullOrEmpty(astridOnMeet) && astrid != null) astrid.Say(astridOnMeet);
-            }
-            else
-            {
-                ClipPlayer.PlayStoryVoice(introClip);
-                if (!string.IsNullOrEmpty(astridOnMeet) && astrid != null) astrid.Say(astridOnMeet);
-                yield return new WaitForSeconds(introClip != null ? introClip.length : 1f);
-            }
+            ClipPlayer.PlayStoryVoice(introClip);
+            if (!string.IsNullOrEmpty(astridOnMeet) && astrid != null) astrid.Say(astridOnMeet);
+            yield return new WaitForSeconds(introClip != null ? introClip.length : 1f);
         }
 
         // ---- 2. he walks away, 3. his army comes
@@ -139,11 +114,12 @@ public class BossScenario : MonoBehaviour
         yield return new WaitForSeconds(armyDelay);
         if (army != null) army.RespawnEnemy();
 
-        // ---- 4. army beaten, then Erik sees the boss again (or reaches the fight checkpoint)
+        // ---- 4. Erik reaches the fight checkpoint (army beaten)
         CurrentStage = Stage.WaitingForFight;
-        while (requireArmyCleared && army != null && !army.Cleared) yield return null;
-        while (!ErikSeesBoss() && !ErikAt(fightCheckpoint)) yield return null;
+        while (!ErikAt(fightCheckpoint) || (requireArmyCleared && army != null && !army.Cleared))
+            yield return null;
 
+        while (boss.IsMoving) yield return null;                   // still walking to his spot? wait
         boss.LookAtPlayer();
         ClipPlayer.PlayStoryVoice(afterArmyClip);
         if (!string.IsNullOrEmpty(astridOnFight) && astrid != null) astrid.Say(astridOnFight);
@@ -178,12 +154,6 @@ public class BossScenario : MonoBehaviour
     {
         ClipPlayer.PlayStoryVoice(defeatClip);
         yield return new WaitForSeconds((defeatClip != null ? defeatClip.length : 0f) + cutsceneDelay);
-        if (giveErikCrossbow)
-        {
-            var weapon = FindObjectOfType<PlayerWeapon>();
-            if (weapon != null) weapon.UnlockCrossbow();
-            else Debug.LogWarning(name + ": no PlayerWeapon on Erik - run Dragon Hunt > Setup Level 5.");
-        }
         if (cutscene != null) cutscene.SetActive(true);
         else Debug.Log(name + ": boss defeated - the cutscene goes here (assign Cutscene or use On Boss Defeated).");
         onBossDefeated.Invoke();

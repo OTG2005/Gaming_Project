@@ -21,8 +21,6 @@ public class EnemyController : MonoBehaviour, IDamageable
     public int maxHealth = 50;
     public bool spriteFacesRight = true;    // all the sprite sheets face RIGHT
     public LayerMask groundLayer;           // tick "Ground"
-    [Tooltip("Very heavy so Erik and Astrid can't push the enemy around (it still moves itself).")]
-    public float bodyMass = 1000f;
 
     [Header("Scenario")]
     [Tooltip("ON for the bosses: they don't fight until the BossScenario calls StartFight().")]
@@ -67,8 +65,6 @@ public class EnemyController : MonoBehaviour, IDamageable
         col = GetComponent<Collider2D>();
         if (sr == null) sr = GetComponent<SpriteRenderer>();
         rb.freezeRotation = true;
-        rb.useAutoMass = false;
-        rb.mass = bodyMass;                 // Erik (mass 10) / Astrid can't push it
         Health = maxHealth;
         if (groundLayer.value == 0) groundLayer = LayerMask.GetMask("Ground");
         if (bossBarRoot != null) bossBarRoot.SetActive(false);
