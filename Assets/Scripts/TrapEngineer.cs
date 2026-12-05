@@ -10,6 +10,7 @@ public class TrapEngineer : MonoBehaviour, IDamageable
     [Header("Ring attack")]
     public GameObject ringPrefab;
     public Transform throwPoint;
+    public float attackRange = 8f;
     public float aimTime = 0.7f;
     public float throwCooldown = 2.2f;
     public float ringSpeed = 7f;
@@ -45,7 +46,7 @@ public class TrapEngineer : MonoBehaviour, IDamageable
         if (p != null) player = p.transform;
         if (freya == null) freya = FindObjectOfType<FreyaCallout>();
         timer = 1f;
-        if (freya != null) freya.Say("Spiked rings! Keep moving!");
+
     }
 
     void Update()
@@ -53,6 +54,7 @@ public class TrapEngineer : MonoBehaviour, IDamageable
         if (dead || player == null) return;
 
         float dx = player.position.x - transform.position.x;
+        if (Mathf.Abs(dx) > attackRange || !player.gameObject.activeInHierarchy) return;
         if (Mathf.Abs(dx) > 0.05f) sr.flipX = spriteFacesRight ? dx < 0f : dx > 0f;
 
         timer -= Time.deltaTime;

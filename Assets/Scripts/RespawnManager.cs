@@ -9,6 +9,8 @@ public class RespawnManager : MonoBehaviour
     public float respawnDelay = 1f;
     public Vector2 spawnOffset = new Vector2(0f, 0.5f);   // appear a little above the post's base
 
+    public Collider2D[] companions = new Collider2D[0];
+
     Vector3 startPosition;
 
     void Start()
@@ -36,6 +38,10 @@ public class RespawnManager : MonoBehaviour
             : startPosition;
         player.transform.position = pos;
         player.gameObject.SetActive(true);
+        // Unity clears ignored collision pairs when Erik is disabled.
+        foreach (var ally in companions)
+            foreach (var body in player.GetComponentsInChildren<Collider2D>())
+                if (ally != null) Physics2D.IgnoreCollision(body, ally);
         var rb = player.GetComponent<Rigidbody2D>();
         if (rb != null) rb.velocity = Vector2.zero;
         if (fullHealth) player.RestoreFull();
