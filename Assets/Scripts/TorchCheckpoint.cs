@@ -1,39 +1,38 @@
 using UnityEngine;
 
-/// <summary>Checkpoint post that lights its torch when Erik touches it.
-/// Needs a Collider2D with "Is Trigger" ticked.</summary>
-[RequireComponent(typeof(Collider2D))]
 public class TorchCheckpoint : MonoBehaviour
 {
-    public SpriteRenderer postRenderer;    // the post's SpriteRenderer (this object)
-    public Sprite unlitSprite;             // cp_off
-    public Sprite litSprite;               // cp_lit
-    public bool startLit = false;          // tick only for Checkpoint 1 at the gate
-    public AudioSource lightSound;         // optional
+    public SpriteRenderer postRenderer;
+    public Sprite unlitSprite;
+    public Sprite litSprite;
+    public bool startLit;
+    public AudioSource lightSound;
+    public string lightSoundKey;
 
     bool reached;
-
-    void Reset() { GetComponent<Collider2D>().isTrigger = true; }
 
     void Start()
     {
         if (postRenderer == null) postRenderer = GetComponent<SpriteRenderer>();
-        if (postRenderer != null && unlitSprite != null) postRenderer.sprite = startLit ? litSprite : unlitSprite;
         if (startLit) Activate(false);
+        else if (postRenderer != null && unlitSprite != null) postRenderer.sprite = unlitSprite;
     }
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (reached || other.GetComponentInParent<PlayerHealth>() == null) return;
-        Activate(true);
+        PlayerHealth player = other.GetComponentInParent<PlayerHealth>();
+        if (!reached && player != null && !player.IsDead) Activate(true);
     }
 
     void Activate(bool playSound)
     {
         reached = true;
-        var rm = FindObjectOfType<RespawnManager>();
-        if (rm != null) rm.SetCheckpoint(transform);
+        RespawnManager manager = FindObjectOfType<RespawnManager>();
+        if (manager != null) manager.SetCheckpoint(transform);
         if (postRenderer != null && litSprite != null) postRenderer.sprite = litSprite;
-        if (playSound && lightSound != null) lightSound.Play();
+
+        if (!playSound) return;
+        if (lightSound != null) lightSound.Play();
+        else if (!string.IsNullOrEmpty(lightSoundKey)) SoundManager.Play(lightSoundKey);
     }
 }

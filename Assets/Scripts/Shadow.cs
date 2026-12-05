@@ -19,7 +19,6 @@ using UnityEngine;
 ///
 /// Animator parameters: Speed, Height, Grounded, Breath (trigger), Pounce (trigger), Hit (trigger), Dead (bool)
 /// </summary>
-[RequireComponent(typeof(Rigidbody2D))]
 public class Shadow : MonoBehaviour, IDamageable
 {
     public enum Team { Ally, Enemy }
@@ -82,6 +81,7 @@ public class Shadow : MonoBehaviour, IDamageable
     float timer, breathTimer, pounceTimer, tickTimer;
     int ticksLeft;
     bool pounceHit;
+    bool breathingAtNet;
     float dir = 1f;
 
     void Reset()
@@ -130,7 +130,7 @@ public class Shadow : MonoBehaviour, IDamageable
                 break;
 
             case State.BreathWindup:
-                if (target != null) Face(target.position.x - transform.position.x);
+                if (target != null) Face(target.position.x - rb.position.x);
                 if (timer <= 0f) StartBreathing();
                 break;
 
@@ -142,7 +142,11 @@ public class Shadow : MonoBehaviour, IDamageable
                     tickTimer = breathDuration / Mathf.Max(1, breathTicks);
                     HurtInBox(BreathCenter(), breathBox, breathDamage);
                 }
-                if (timer <= 0f) state = State.Move;
+                if (timer <= 0f)
+                {
+                    breathingAtNet = false;
+                    state = State.Move;
+                }
                 break;
 
             case State.PounceWindup:
@@ -227,6 +231,29 @@ public class Shadow : MonoBehaviour, IDamageable
         else if (pounceTimer <= 0f && dist < clawRange) StartPounce(dx);      // close: short claw leap
     }
 
+    public bool BreatheAtNet(Transform net, Vector2 castPosition)
+    {
+        if (IsDead || net == null || anim == null || anim.runtimeAnimatorController == null)
+        {
+            return false;
+        }
+
+        RaycastHit2D ground = Physics2D.Raycast(castPosition + Vector2.up * 4f, Vector2.down, 9f, groundLayer);
+        if (ground.collider != null && col != null)
+        {
+            castPosition.y = ground.point.y + (transform.position.y - col.bounds.min.y) + 0.02f;
+        }
+
+        rb.position = castPosition;
+        rb.velocity = Vector2.zero;
+        target = net;
+        breathingAtNet = true;
+        anim.ResetTrigger("Pounce");
+        anim.ResetTrigger("Hit");
+        StartBreath(net.position.x - castPosition.x);
+        return true;
+    }
+
     void StartBreath(float dx)
     {
         Face(dx);
@@ -240,6 +267,7 @@ public class Shadow : MonoBehaviour, IDamageable
     {
         state = State.Breathing;
         timer = breathDuration;
+        if (breathingAtNet) timer += 0.25f;
         ticksLeft = breathTicks;
         tickTimer = 0f;
         ClipPlayer.Play(breathSfx);
@@ -310,7 +338,7 @@ public class Shadow : MonoBehaviour, IDamageable
         if (canBeDefeated && Health <= 0) { Die(); return; }
 
         // a big hit interrupts the breath wind-up
-        if (state == State.BreathWindup || state == State.Move)
+        if (!breathingAtNet && (state == State.BreathWindup || state == State.Move))
         {
             state = State.Hurt;
             timer = 0.35f;
