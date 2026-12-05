@@ -21,7 +21,17 @@ public GameObject currentcheckpoint;
     }
 public void Respawnplayer()
     {
-       FindObjectOfType<PlayerController>().transform.position = currentcheckpoint.transform.position;
+        // no checkpoint reached yet: let RespawnManager send Erik back to the start
+        if (currentcheckpoint == null)
+        {
+            var rm = FindObjectOfType<RespawnManager>();
+            if (rm != null) rm.Respawn();
+            return;
+        }
+        var player = FindObjectOfType<PlayerController>();
+        player.transform.position = currentcheckpoint.transform.position;
+        var rb = player.GetComponent<Rigidbody2D>();
+        if (rb != null) rb.velocity = Vector2.zero;
 
        }
 
