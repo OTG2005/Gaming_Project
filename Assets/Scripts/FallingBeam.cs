@@ -1,91 +1,83 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
 public class FallingBeam : MonoBehaviour
 {
     public int damage = 25;
-    public float detectWidth = 2f;
+    public float detectWidth = 10f;
     public float detectHeight = 8f;
     public float warnTime = 0.8f;
     public float fallGravity = 3f;
     public float resetDelay = 6f;
-
     public string creakSound = "beam_creak";
     public string crashSound = "beam_crash";
 
-    Rigidbody2D rb; Transform player;
-    Vector3 startPos; Quaternion startRot;
-    bool warning, falling, landed;
+    Rigidbody2D body;
+    PlayerHealth player;
+    Vector3 startPosition;
+    bool dropped;
 
     void Start()
     {
-        rb = GetComponent<Rigidbody2D>();
-        rb.bodyType = RigidbodyType2D.Kinematic;
-        rb.freezeRotation = true;
-        startPos = transform.position; startRot = transform.rotation;
-        var p = FindObjectOfType<PlayerHealth>();
-        if (p != null) player = p.transform;
+        body = GetComponent<Rigidbody2D>();
+        body.bodyType = RigidbodyType2D.Kinematic;
+        body.freezeRotation = true;
+        startPosition = transform.position;
+        player = FindObjectOfType<PlayerHealth>();
+
+        Collider2D beamCollider = GetComponent<Collider2D>();
+        RespawnManager respawn = FindObjectOfType<RespawnManager>();
+        if (respawn == null) return;
+        foreach (Collider2D companion in respawn.companions)
+        {
+            if (companion != null) Physics2D.IgnoreCollision(beamCollider, companion);
+        }
     }
 
     void Update()
     {
-        if (player == null) return;
-
-        if (warning)
+        if (IsInvoking(nameof(Drop)))
         {
-            transform.position = startPos + new Vector3(Mathf.Sin(Time.time * 80f) * 0.05f, 0f, 0f);
+            transform.position = startPosition + Vector3.right * Mathf.Sin(Time.time * 80f) * 0.05f;
             return;
         }
+        if (dropped || player == null || player.IsDead) return;
 
-        if (!falling && !landed)
+        Vector3 distance = startPosition - player.transform.position;
+        if (Mathf.Abs(distance.x) < detectWidth / 2f && distance.y > 0f && distance.y < detectHeight)
         {
-            float dx = Mathf.Abs(player.position.x - transform.position.x);
-            float dy = transform.position.y - player.position.y;
-            if (dx < detectWidth / 2f && dy > 0f && dy < detectHeight)
-            {
-                warning = true;
-                SoundManager.Play(creakSound);
-                Invoke("Drop", warnTime);
-            }
+            SoundManager.Play(creakSound);
+            Invoke(nameof(Drop), warnTime);
         }
     }
 
     void Drop()
     {
-        warning = false;
-        transform.position = startPos;
-        rb.bodyType = RigidbodyType2D.Dynamic;
-        rb.gravityScale = fallGravity;
-        falling = true;
+        dropped = true;
+        transform.position = startPosition;
+        body.bodyType = RigidbodyType2D.Dynamic;
+        body.gravityScale = fallGravity;
     }
 
-    void OnCollisionEnter2D(Collision2D c)
+    void OnCollisionEnter2D(Collision2D collision)
     {
-        if (!falling) return;
-        var hp = c.collider.GetComponentInParent<PlayerHealth>();
-        if (hp != null) { hp.TakeDamage(damage, transform.position); return; }
-        Land();
-    }
-
-    void Land()
-    {
-        falling = false; landed = true;
-        rb.velocity = Vector2.zero;
-        rb.bodyType = RigidbodyType2D.Kinematic;
-        SoundManager.Play(crashSound);
-        Invoke("ResetBeam", resetDelay);
+        if (body.bodyType != RigidbodyType2D.Dynamic) return;
+        PlayerHealth health = collision.collider.GetComponentInParent<PlayerHealth>();
+        if (health != null)
+        {
+            health.TakeDamage(damage, transform.position);
+        }
+        else if (collision.gameObject.layer == LayerMask.NameToLayer("Ground"))
+        {
+            body.velocity = Vector2.zero;
+            body.bodyType = RigidbodyType2D.Kinematic;
+            SoundManager.Play(crashSound);
+            Invoke(nameof(ResetBeam), resetDelay);
+        }
     }
 
     void ResetBeam()
     {
-        transform.SetPositionAndRotation(startPos, startRot);
-        landed = false;
-    }
-
-    void OnDrawGizmosSelected()
-    {
-        Gizmos.color = new Color(1f, 0.4f, 0f, 0.8f);
-        Gizmos.DrawWireCube(new Vector3(transform.position.x, transform.position.y - detectHeight / 2f, 0f),
-                            new Vector3(detectWidth, detectHeight, 0f));
+        transform.position = startPosition;
+        dropped = false;
     }
 }

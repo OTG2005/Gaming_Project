@@ -1,16 +1,11 @@
+using System.Collections;
 using UnityEngine;
 
 public class DragonCage : MonoBehaviour, IDamageable
 {
-    public static int rescuedTotal;
-
     public int hitsToBreak = 2;
-    public Sprite brokenSprite;
     public Transform dragon;
-    public SpriteRenderer glow;
-    public float glowSpeed = 2.5f;
     public FreyaCallout freya;
-
     public string hitSound = "axe_hit";
     public string breakSound = "sfx_cage_break";
     public string freedSound = "sfx_baby_dragon_chirp";
@@ -19,76 +14,86 @@ public class DragonCage : MonoBehaviour, IDamageable
     public bool IsFreed { get; private set; }
     public bool IsNetted { get; private set; }
 
-    int hits; float shake;
-    Vector3 startPos;
-    SpriteRenderer sr;
-
-    void Reset() { GetComponent<Collider2D>().isTrigger = true; }
+    SpriteRenderer bars;
+    Vector3 startPosition;
+    Color startColor;
+    int hits;
+    float shakeTime;
 
     void Start()
     {
-        sr = GetComponent<SpriteRenderer>();
-        startPos = transform.position;
-        if (freya == null) freya = FindObjectOfType<FreyaCallout>();
+        bars = GetComponent<SpriteRenderer>();
+        startPosition = transform.position;
+        startColor = bars.color;
     }
 
     void Update()
     {
-        if (glow != null)
+        if (shakeTime <= 0f) return;
+        shakeTime -= Time.deltaTime;
+        if (shakeTime > 0f)
         {
-            var c = glow.color;
-            c.a = (IsFreed || IsNetted) ? 0f : 0.3f + 0.3f * Mathf.Sin(Time.time * glowSpeed);
-            glow.color = c;
+            transform.position = startPosition + Vector3.right * Mathf.Sin(Time.time * 70f) * 0.06f;
         }
-        if (shake > 0f)
+        else
         {
-            shake -= Time.deltaTime;
-            transform.position = startPos + new Vector3(Mathf.Sin(Time.time * 70f) * 0.06f, 0f, 0f);
-            if (shake <= 0f) transform.position = startPos;
+            transform.position = startPosition;
+            bars.color = startColor;
         }
     }
 
     public void TakeDamage(int amount, Vector2 from)
     {
         if (IsFreed || IsNetted) return;
-        hits++; shake = 0.2f;
+
+        hits++;
+        shakeTime = 0.2f;
+        bars.color = new Color(1f, 0.75f, 0.4f, startColor.a);
         SoundManager.Play(hitSound);
-        if (hits >= hitsToBreak) Break();
+        if (hits >= hitsToBreak) OpenCage();
     }
 
-    void Break()
+    void OpenCage()
     {
         IsFreed = true;
-        rescuedTotal++;
-        if (brokenSprite != null) sr.sprite = brokenSprite; else sr.enabled = false;
+        bars.enabled = false;
         GetComponent<Collider2D>().enabled = false;
         SoundManager.Play(breakSound);
         SoundManager.Play(freedSound);
-
         if (freya != null)
         {
-            int freed = 0, all = 0;
-            foreach (var c in FindObjectsOfType<DragonCage>()) { all++; if (c.IsFreed) freed++; }
-            freya.Say("Dragon freed! " + freed + "/" + all);
+            DragonCage[] cages = FindObjectsOfType<DragonCage>();
+            int rescued = 0;
+            foreach (DragonCage cage in cages)
+            {
+                if (cage.IsFreed) rescued++;
+            }
+            freya.Say("Dragon freed! " + rescued + "/" + cages.Length);
         }
-        if (dragon != null) StartCoroutine(FlyAway());
+        StartCoroutine(FlyAway());
     }
 
     public void Net()
     {
         if (IsFreed || IsNetted) return;
         IsNetted = true;
-        sr.color = new Color(0.5f, 0.5f, 0.5f);
+        shakeTime = 0f;
+        transform.position = startPosition;
+        bars.color = Color.gray;
+        GetComponent<Collider2D>().enabled = false;
         SoundManager.Play(nettedSound);
     }
 
-    System.Collections.IEnumerator FlyAway()
+    IEnumerator FlyAway()
     {
-        var dsr = dragon.GetComponentInChildren<SpriteRenderer>();
-        for (float t = 0f; t < 3f; t += Time.deltaTime)
+        if (dragon == null) yield break;
+        SpriteRenderer dragonSprite = dragon.GetComponentInChildren<SpriteRenderer>();
+        Color color = dragonSprite.color;
+        for (float time = 0f; time < 3f; time += Time.deltaTime)
         {
-            dragon.position += new Vector3(1f, 0.7f, 0f) * 4f * Time.deltaTime;
-            if (dsr != null) { var c = dsr.color; c.a = 1f - t / 3f; dsr.color = c; }
+            dragon.position += new Vector3(4f, 2.8f) * Time.deltaTime;
+            color.a = 1f - time / 3f;
+            dragonSprite.color = color;
             yield return null;
         }
         dragon.gameObject.SetActive(false);

@@ -1,30 +1,44 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>Loads Level 2 when Erik reaches the exit. Needs a tall BoxCollider2D (Is Trigger).</summary>
-[RequireComponent(typeof(Collider2D))]
 public class LevelExit : MonoBehaviour
 {
-    public string nextSceneName = "Level2";   // must match the scene name in File > Build Settings
-    public EnemyWave[] mustClear;              // exit stays closed until these waves are cleared
-    public GameObject closedBlocker;           // optional: a collider/barrier that blocks the way until cleared
+    public string nextSceneName = "Level_3";
+    public GameObject requiredClearedObstacle;
+    public CanvasGroup fade;
+    public float fadeTime = 0.65f;
 
-    void Reset() { GetComponent<Collider2D>().isTrigger = true; }
-
-    bool AllCleared()
-    {
-        foreach (var w in mustClear) if (w != null && !w.Cleared) return false;
-        return true;
-    }
-
-    void Update()
-    {
-        if (closedBlocker != null) closedBlocker.SetActive(!AllCleared());
-    }
+    bool loading;
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.GetComponentInParent<PlayerHealth>() == null || !AllCleared()) return;
+        PlayerHealth player = other.GetComponentInParent<PlayerHealth>();
+        if (player == null || player.IsDead) return;
+
+        if (requiredClearedObstacle == null || !requiredClearedObstacle.activeInHierarchy)
+        {
+            LoadNextLevel();
+        }
+    }
+
+    public void LoadNextLevel()
+    {
+        if (loading) return;
+        loading = true;
+        StartCoroutine(FadeAndLoad());
+    }
+
+    IEnumerator FadeAndLoad()
+    {
+        if (fade != null && fadeTime > 0f)
+        {
+            while (fade.alpha < 1f)
+            {
+                fade.alpha = Mathf.MoveTowards(fade.alpha, 1f, Time.unscaledDeltaTime / fadeTime);
+                yield return null;
+            }
+        }
         SceneManager.LoadScene(nextSceneName);
     }
 }

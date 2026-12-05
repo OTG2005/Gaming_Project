@@ -1,7 +1,6 @@
 using UnityEngine;
 
 /// Sends Erik's movement to the Animator parameters: Speed, hiegth, ground, attack, damage.
-[RequireComponent(typeof(Rigidbody2D))]
 public class PlayerAnimatorParams : MonoBehaviour
 {
     public Animator animator;          // leave empty = uses the Animator on Erik
@@ -12,6 +11,7 @@ public class PlayerAnimatorParams : MonoBehaviour
 
     Rigidbody2D rb;
     PlayerHealth health;
+    PlayerAttack playerAttack;
     int lastHealth;
 
     void Awake()
@@ -19,6 +19,7 @@ public class PlayerAnimatorParams : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         if (animator == null) animator = GetComponent<Animator>();
         health = GetComponent<PlayerHealth>();
+        playerAttack = GetComponent<PlayerAttack>();
     }
 
     void Start() { if (health != null) lastHealth = health.Health; }
@@ -48,8 +49,10 @@ public class PlayerAnimatorParams : MonoBehaviour
         animator.SetFloat("height", vel.y);      // <-- same spelling as your parameter
         animator.SetBool("ground", grounded);
 
-        if (Input.GetKeyDown(attackKey) && !PauseMenu.IsPaused)
+        if ((playerAttack == null || !playerAttack.useAnimationEvent) && Input.GetKeyDown(attackKey) && !PauseMenu.IsPaused)
+        {
             animator.SetTrigger("attack");
+        }
 
         if (health != null)
         {
