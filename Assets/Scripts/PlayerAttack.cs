@@ -1,52 +1,103 @@
+using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Makes Erik's axe hit things. Put on Erik. Works with any movement script.</summary>
 public class PlayerAttack : MonoBehaviour
 {
     public KeyCode attackKey = KeyCode.X;
     public int damage = 25;
-    public float range = 0.9f;             // size of the red circle
-    public float hitDelay = 0.15f;         // wait until the swing lands in the animation
+    public float range = 0.9f;
+    public float hitDelay = 0.15f;
     public float cooldown = 0.4f;
-    public LayerMask enemyLayers;          // tick the "Enemy" layer
+    public LayerMask enemyLayers;
     public Vector2 offset = new Vector2(0.7f, 0.3f);
+    public bool useAnimationEvent;
 
-    SpriteRenderer sr;
+    SpriteRenderer sprite;
+    Animator animator;
     PlayerHealth health;
     float cooldownTimer;
+    bool swingPending;
+    readonly HashSet<IDamageable> hitTargets = new HashSet<IDamageable>();
 
-    void Awake() { sr = GetComponent<SpriteRenderer>(); health = GetComponent<PlayerHealth>(); }
+    void Awake()
+    {
+        sprite = GetComponent<SpriteRenderer>();
+        animator = GetComponent<Animator>();
+        health = GetComponent<PlayerHealth>();
+    }
 
     void Update()
     {
         if (PauseMenu.IsPaused || (health != null && health.IsDead)) return;
-        if (cooldownTimer > 0f) cooldownTimer -= Time.deltaTime;
-        if (cooldownTimer <= 0f && Input.GetKeyDown(attackKey))
+        cooldownTimer -= Time.deltaTime;
+        if (Input.GetKeyDown(attackKey)) StartSwing();
+    }
+
+    void StartSwing()
+    {
+        if (cooldownTimer > 0f || PauseMenu.IsPaused || (health != null && health.IsDead)) return;
+        cooldownTimer = cooldown;
+
+        if (useAnimationEvent)
         {
-            cooldownTimer = cooldown;
+            swingPending = true;
+            animator.Play("Base Layer.hit", 0, 0f);
+            SoundManager.Play("axe_swing");
+        }
+        else
+        {
             Invoke(nameof(DoHit), hitDelay);
         }
     }
 
-    Vector2 HitPoint()
+    // Called by the contact frame in Level 2's attack clip.
+    public void OnAxeImpact()
     {
-        float dir = (sr != null && sr.flipX) ? -1f : 1f;
-        return (Vector2)transform.position + new Vector2(offset.x * dir, offset.y);
+        if (!useAnimationEvent || !swingPending) return;
+        swingPending = false;
+        if (health == null || !health.IsDead) DoHit();
+    }
+
+    void OnDisable()
+    {
+        swingPending = false;
+    }
+
+    Vector2 HitPoint(float facing)
+    {
+        return (Vector2)transform.position + new Vector2(offset.x * facing, offset.y);
     }
 
     void DoHit()
     {
-        foreach (var col in Physics2D.OverlapCircleAll(HitPoint(), range, enemyLayers))
+        float facing = sprite != null && sprite.flipX ? -1f : 1f;
+        bool hitSoundPlayed = false;
+        hitTargets.Clear();
+        foreach (Collider2D collider in Physics2D.OverlapCircleAll(HitPoint(facing), range, enemyLayers))
         {
-            var target = col.GetComponentInParent<IDamageable>();
-            if (target != null || col.tag == "Enemy") target.TakeDamage(damage, transform.position);
+            IDamageable target = collider.GetComponentInParent<IDamageable>();
+            if (target == null) continue;
+
+            if (useAnimationEvent)
+            {
+                bool cageBehind = target is DragonCage && (collider.bounds.center.x - transform.position.x) * facing <= 0f;
+                if (cageBehind || !hitTargets.Add(target)) continue;
+
+                if (!hitSoundPlayed && !(target is DragonCage))
+                {
+                    SoundManager.Play("axe_hit");
+                    hitSoundPlayed = true;
+                }
+            }
+            target.TakeDamage(damage, transform.position);
         }
     }
 
     void OnDrawGizmosSelected()
     {
-        if (sr == null) sr = GetComponent<SpriteRenderer>();
+        if (sprite == null) sprite = GetComponent<SpriteRenderer>();
+        float facing = sprite != null && sprite.flipX ? -1f : 1f;
         Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(HitPoint(), range);
+        Gizmos.DrawWireSphere(HitPoint(facing), range);
     }
 }

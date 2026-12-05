@@ -14,6 +14,7 @@ public class PlayerSounds : MonoBehaviour
     public float hitRange = 0.9f;
 
     PlayerHealth health;
+    PlayerAttack playerAttack;
     SpriteRenderer sr;
     Vector3 lastPos;
     bool wasGrounded = true;
@@ -24,6 +25,7 @@ public class PlayerSounds : MonoBehaviour
     void Awake()
     {
         health = GetComponent<PlayerHealth>();
+        playerAttack = GetComponent<PlayerAttack>();
         sr = GetComponent<SpriteRenderer>();
     }
 
@@ -66,7 +68,8 @@ public class PlayerSounds : MonoBehaviour
 
             // attack
             if (attackTimer > 0f) attackTimer -= Time.deltaTime;
-            if (attackTimer <= 0f && Input.GetKeyDown(attackKey) && !PauseMenu.IsPaused)
+            if ((playerAttack == null || !playerAttack.useAnimationEvent) &&
+                attackTimer <= 0f && Input.GetKeyDown(attackKey) && !PauseMenu.IsPaused)
             {
                 attackTimer = 0.4f;
                 SoundManager.Play("axe_swing");
