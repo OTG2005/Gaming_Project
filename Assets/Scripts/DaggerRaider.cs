@@ -107,6 +107,7 @@ public class DaggerRaider : MonoBehaviour, IDamageable
     public void TakeDamage(int amount, Vector2 fromPosition)
     {
         if (isDead) return;
+        Debug.Log($"Dagger Raider took {amount} damage from {fromPosition}");
 
         health -= amount;
         if (anim != null) anim.SetTrigger("Damage");

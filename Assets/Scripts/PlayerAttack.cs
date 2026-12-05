@@ -39,7 +39,7 @@ public class PlayerAttack : MonoBehaviour
         foreach (var col in Physics2D.OverlapCircleAll(HitPoint(), range, enemyLayers))
         {
             var target = col.GetComponentInParent<IDamageable>();
-            if (target != null) target.TakeDamage(damage, transform.position);
+            if (target != null || col.tag == "Enemy") target.TakeDamage(damage, transform.position);
         }
     }
 

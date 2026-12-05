@@ -25,7 +25,17 @@ public class BeastRider : MonoBehaviour, IDamageable
     public AudioSource growlSound;
     public FreyaCallout freya;             // drag Freya here so she shouts the warning
 
-    enum State { Idle, Warn, Charge, Rest, Dead }
+    [Header("Escort mode (never attacks Erik)")]
+    public bool escortMode = false;        // tick: he only walks the netted dragon to the ship
+    public Transform escortTo;             // where he walks to (the ShipPoint)
+    public float escortSpeed = 3f;
+    public float escortStartRange = 22f;   // starts walking when Erik is this close
+    public float boardTime = 2.5f;         // seconds to climb into the ship (shrink + fade)
+    public float boardEndScale = 0.25f;    // size when he is inside the ship (far away)
+
+    public System.Action<BeastRider> onBoarding;   // used by RareDragonEscort
+
+    enum State { Idle, Warn, Charge, Rest, Escort, Dead }
     State state = State.Idle;
 
     Rigidbody2D rb; SpriteRenderer sr; Animator anim;
@@ -52,6 +62,7 @@ public class BeastRider : MonoBehaviour, IDamageable
     void Update()
     {
         if (state == State.Dead || player == null) return;
+        if (escortMode) { UpdateEscort(); return; }
         float dx = player.position.x - transform.position.x;
         timer -= Time.deltaTime;
 
@@ -77,9 +88,36 @@ public class BeastRider : MonoBehaviour, IDamageable
         }
     }
 
+    void UpdateEscort()
+    {
+        if (state != State.Escort)
+        {
+            Play(idleState);
+            if (escortTo != null && Mathf.Abs(player.position.x - transform.position.x) < escortStartRange)
+                state = State.Escort;
+            return;
+        }
+        float dx = escortTo.position.x - transform.position.x;
+        if (Mathf.Abs(dx) < 0.3f)
+        {
+            // reached the ship: he climbs aboard (the dragon is dragged in after him)
+            state = State.Dead;
+            rb.velocity = Vector2.zero;
+            rb.isKinematic = true;
+            GetComponent<Collider2D>().enabled = false;
+            onBoarding?.Invoke(this);
+            StartCoroutine(BoardShip());
+            return;
+        }
+        dir = Mathf.Sign(dx);
+        Face(dx);
+        Play(runState);
+    }
+
     void FixedUpdate()
     {
-        float vx = state == State.Charge ? dir * chargeSpeed : 0f;
+        float vx = state == State.Charge ? dir * chargeSpeed
+                 : state == State.Escort ? dir * escortSpeed : 0f;
         rb.velocity = new Vector2(vx, rb.velocity.y);
     }
 
@@ -103,7 +141,7 @@ public class BeastRider : MonoBehaviour, IDamageable
 
     void HurtPlayer(Collider2D other)
     {
-        if (state == State.Dead) return;
+        if (state == State.Dead || escortMode) return;
         var hp = other.GetComponentInParent<PlayerHealth>();
         if (hp != null) hp.TakeDamage(contactDamage, transform.position);
     }
@@ -123,6 +161,21 @@ public class BeastRider : MonoBehaviour, IDamageable
         rb.isKinematic = true;
         onDied?.Invoke(this);
         StartCoroutine(FadeOut());
+    }
+
+    System.Collections.IEnumerator BoardShip()
+    {
+        // Lab 9 style coroutine: move up onto the ship, getting smaller (further away), then fade
+        Vector3 start = transform.position, end = escortTo.position;
+        Vector3 startScale = transform.localScale;
+        for (float t = 0f; t < 1f; t += Time.deltaTime / boardTime)
+        {
+            transform.position = Vector3.Lerp(start, end, t);
+            transform.localScale = Vector3.Lerp(startScale, startScale * boardEndScale, t);
+            var c = sr.color; c.a = t < 0.5f ? 1f : Mathf.Lerp(1f, 0f, (t - 0.5f) / 0.5f); sr.color = c;
+            yield return null;
+        }
+        gameObject.SetActive(false);
     }
 
     System.Collections.IEnumerator FadeOut()
