@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 688942264499868657}
   - component: {fileID: 688942264499868658}
   - component: {fileID: 688942264499868650}
+  - component: {fileID: 5817131835389887304}
   m_Layer: 0
   m_Name: erik_spritesheet_v2_0
   m_TagString: Untagged
@@ -202,6 +203,7 @@ MonoBehaviour:
   hitStunTime: 0.25
   startLives: 3
   respawnDelay: 1
+  useLevelManagerRespawn: 0
   movementScriptName: PlayerController
   healthBar: {fileID: 0}
   livesUI: {fileID: 0}
@@ -227,6 +229,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   offset: {x: 0.7, y: 0.3}
+  useAnimationEvent: 0
 --- !u!114 &688942264499868650
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -246,6 +249,24 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   attackKey: 120
+--- !u!114 &5817131835389887304
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 688942264499868659}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ae3f89e4d28ee346a096a22ae355047, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  crouchKey: 115
+  crouchKey2: 274
+  crouchHeight: 0.55
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 8
 --- !u!1 &688942264749612855
 GameObject:
   m_ObjectHideFlags: 0
