@@ -2394,6 +2394,14 @@ PrefabInstance:
       propertyPath: player
       value: 
       objectReference: {fileID: 735623894}
+    - target: {fileID: 8491950017927015844, guid: 939d1c5f34aae40babc6f15c9f57e570, type: 3}
+      propertyPath: m_Size.x
+      value: 0.9899969
+      objectReference: {fileID: 0}
+    - target: {fileID: 8491950017927015844, guid: 939d1c5f34aae40babc6f15c9f57e570, type: 3}
+      propertyPath: m_Offset.x
+      value: -0.0019640923
+      objectReference: {fileID: 0}
     - target: {fileID: 8491950017927015847, guid: 939d1c5f34aae40babc6f15c9f57e570, type: 3}
       propertyPath: m_RootOrder
       value: 8
