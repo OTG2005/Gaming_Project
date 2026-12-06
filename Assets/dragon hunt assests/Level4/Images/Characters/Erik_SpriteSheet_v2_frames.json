@@ -1,0 +1,50 @@
+{
+  "cell_width": 512,
+  "cell_height": 512,
+  "pivot": "bottom-center (feet at y=488 px from top)",
+  "facing": "right",
+  "animations": {
+    "idle": {
+      "row": 0,
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "run": {
+      "row": 1,
+      "frames": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "stop": {
+      "row": 2,
+      "frames": 4,
+      "fps": 10,
+      "loop": false
+    },
+    "jump": {
+      "row": 3,
+      "frames": 4,
+      "fps": 10,
+      "loop": false
+    },
+    "fall": {
+      "row": 4,
+      "frames": 4,
+      "fps": 10,
+      "loop": false
+    },
+    "attack": {
+      "row": 5,
+      "frames": 6,
+      "fps": 14,
+      "loop": false
+    },
+    "hurt": {
+      "row": 6,
+      "frames": 4,
+      "fps": 10,
+      "loop": false
+    }
+  }
+}
