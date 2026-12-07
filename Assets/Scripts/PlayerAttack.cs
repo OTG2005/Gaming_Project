@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using DragonHunt.Level4;
 
 public class PlayerAttack : MonoBehaviour
 {
@@ -90,6 +91,22 @@ public class PlayerAttack : MonoBehaviour
                 }
             }
             target.TakeDamage(damage, transform.position);
+        }
+
+        // Level 4 targets that are not on the Enemy layer / not IDamageable: Shield Bearers, barricades, village cages
+        var shields = new HashSet<ShieldFighter>();
+        var barricades = new HashSet<BreakableBarricade>();
+        var cages = new HashSet<VillageDragonCage>();
+        foreach (Collider2D collider in Physics2D.OverlapCircleAll(HitPoint(facing), range))
+        {
+            var shield = collider.GetComponentInParent<ShieldFighter>();
+            if (shield != null && shields.Add(shield)) shield.Hit(transform.position);
+
+            var barricade = collider.GetComponentInParent<BreakableBarricade>();
+            if (barricade != null && barricades.Add(barricade)) barricade.OnAxeHit(null);
+
+            var cage = collider.GetComponentInParent<VillageDragonCage>();
+            if (cage != null && cages.Add(cage)) cage.OnAxeHit(null);
         }
     }
 

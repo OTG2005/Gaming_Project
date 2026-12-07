@@ -52,3 +52,6 @@ TagManager:
   - name: Decorations
     uniqueID: 3763007247
     locked: 0
+  - name: foreground
+    uniqueID: 3144101669
+    locked: 0
