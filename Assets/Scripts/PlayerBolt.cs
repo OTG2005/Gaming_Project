@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Lab 9, Exercise #27 - the bolt Erik shoots with the Crossbow Hunter's crossbow (the lab's PlayerBullet).
+/// The bolt Erik shoots with the Crossbow Hunter's crossbow.
 ///  - hits an enemy  -> reduces its health, then disappears
 ///  - hits a wall / the ground -> disappears
 ///  - flies for "lifeTime" seconds without hitting anything -> disappears
@@ -15,7 +15,7 @@ public class PlayerBolt : MonoBehaviour
     public PlayerShooting player; //a variable that stores the Shooting script that is attached to the Player
     //This can be used as a more elegant alternative to FindObjectOfType<PlayerShooting>()
     public int damage = 20;
-    public LayerMask groundLayer;           // tick "Ground" (the lab's "Wall" tag)
+    public LayerMask groundLayer;           // tick "Ground"
 
     private Rigidbody2D rb;
     private SpriteRenderer sr;

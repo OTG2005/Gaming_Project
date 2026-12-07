@@ -15,7 +15,7 @@ using UnityEngine;
 ///  2. CROSSBOW CLIPS + "erik_crossbow.overrideController": every clip of Erik's Animator has a crossbow
 ///     version (idle, run, jump, fall, shoot, hurt, crouch = crossbow sheet sprite 12). PlayerWeapon swaps
 ///     the clips when Erik switches between the axe and the crossbow.
-///  3. "Assets/prefab/ErikBolt.prefab": the bolt Erik shoots (Lab 9 PlayerBullet -> PlayerBolt).
+///  3. "Assets/prefab/ErikBolt.prefab": the bolt Erik shoots (PlayerBolt).
 /// </summary>
 [InitializeOnLoad]
 public static class ErikCrossbowBuilder

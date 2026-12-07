@@ -2,20 +2,20 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Super class for the Level 5 enemies (Lab 6, Exercise #19 "Create A Super Class For Your Enemies").
+/// Super class for the Level 5 enemies.
 /// The Crossbow Hunter, the Warlord and their armies all inherit from it, so the shared things
 /// live here once:
-///   - maxSpeed, damage, sr and Flip()                     (Lab 6, Exercise #19)
-///   - touching the enemy hurts Erik (OnTriggerEnter2D / OnCollisionEnter2D, Lab 6 Exercise #19)
+///   - maxSpeed, damage, sr and Flip()
+///   - touching the enemy hurts Erik (OnTriggerEnter2D / OnCollisionEnter2D)
 ///   - health + TakeDamage() so Erik's axe (PlayerAttack) and Astrid can hurt it
-///   - the Speed / Height / Grounded animator parameters  (Lab 3, Exercises #08 and #09)
+///   - the Speed / Height / Grounded animator parameters
 ///   - "scripted" mode used by the BossScenario: the enemy waits, walks to a point, and only
 ///     fights once StartFight() is called.
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
 public class EnemyController : MonoBehaviour, IDamageable
 {
-    [Header("Enemy (Lab 6 super class)")]
+    [Header("Enemy")]
     public float maxSpeed = 2f;             // walking / running speed
     public int damage = 10;                 // damage of the enemy's own attacks / bolts (and of touching him if "Damage On Touch" is on)
     [Tooltip("OFF: just touching an enemy doesn't hurt - only his attacks do (the Warlord's strikes, the bolts).")]
@@ -84,7 +84,7 @@ public class EnemyController : MonoBehaviour, IDamageable
         if (playerHealth != null) player = playerHealth.transform;
     }
 
-    // ------------------------------------------------------------------ Lab 6: Flip()
+    // ------------------------------------------------------------------ Flip()
     //If true turn to false, if false turn to true
     public void Flip() { sr.flipX = !sr.flipX; }
 
@@ -254,7 +254,7 @@ public class EnemyController : MonoBehaviour, IDamageable
 
     protected void UpdateBossBar() { if (bossBar != null) bossBar.SetValue(HealthPercent); }
 
-    // ------------------------------------------------------------------ Lab 6: touching hurts Erik
+    // ------------------------------------------------------------------ touching hurts Erik
     void OnTriggerEnter2D(Collider2D other)    { HurtPlayer(other); }
     void OnCollisionEnter2D(Collision2D c)     { HurtPlayer(c.collider); }
     void OnCollisionStay2D(Collision2D c)      { HurtPlayer(c.collider); }
@@ -272,7 +272,7 @@ public class EnemyController : MonoBehaviour, IDamageable
         return player != null && player.gameObject.activeInHierarchy && (playerHealth == null || !playerHealth.IsDead);
     }
 
-    // Lab 3: Speed / Height / Grounded drive the Animator
+    // Speed / Height / Grounded drive the Animator
     protected void UpdateAnimator()
     {
         if (anim == null) return;

@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Lab 6, Exercise #21 - "Create an Enemy that Spawns at a Certain Point", used for the boss ARMIES.
+/// Spawns enemies at a certain point, used for the boss ARMIES.
 /// Put it on the trigger point (an object with a Collider2D, "Is Trigger" ticked).
 ///
-/// Changes from the lab version:
+/// How it works:
 ///  - spawns "count" enemies ALL AT ONCE (4 for the Crossbow army, 6 for the Warlord army),
 ///    side by side around the spawn point
 ///  - spawns only ONCE (walking through the trigger again does nothing)

@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// Level 3: the captured rare dragon is dragged behind the escort Beast Rider.
-/// Same idea as Lab 6 "enemy that follows the player", but the target is the rider.
+/// Like an enemy that follows the player, but the target is the rider.
 /// When the rider climbs into the ship the dragon goes with him (same size, same fade),
 /// and when the rider disappears, the dragon disappears too.
 public class RareDragonEscort : MonoBehaviour

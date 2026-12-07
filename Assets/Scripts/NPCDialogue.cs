@@ -1,11 +1,11 @@
 using UnityEngine;
 
 /// <summary>
-/// Lab 9, Exercise #26 - the dialogue of one character (put it on the Crossbow Hunter / the Warlord).
+/// The dialogue of one character (put it on the Crossbow Hunter / the Warlord).
 ///
 /// It holds the sentences, the intro recording (ONE audio clip) and the second of the recording where
 /// every sentence begins ("Start Times"). The BossScenario starts it when Erik meets the boss
-/// (StartDialogue), or - like the lab - it starts when the player walks into its trigger
+/// (StartDialogue), or it starts when the player walks into its trigger
 /// (tick "Trigger On Enter"). It plays only once.
 /// </summary>
 public class NPCDialogue : MonoBehaviour
@@ -17,7 +17,7 @@ public class NPCDialogue : MonoBehaviour
     [Tooltip("Second of the recording where each sentence starts (same count as the sentences)")]
     public float[] startTimes;
 
-    [Header("Lab 9 trigger (optional)")]
+    [Header("Trigger (optional)")]
     public bool triggerOnEnter = false;         // start when the player walks into this object's trigger
 
     public bool HasPlayed { get; private set; }
@@ -41,7 +41,7 @@ public class NPCDialogue : MonoBehaviour
         dialogueManager.onDialogueFinished -= Finished;
     }
 
-    //Lab 9 - the conversation starts when the player enters the trigger, then the trigger is removed
+    //The conversation starts when the player enters the trigger, then the trigger is removed
     void OnTriggerEnter2D(Collider2D other)
     {
         if (!triggerOnEnter || !other.CompareTag("Player")) return;
