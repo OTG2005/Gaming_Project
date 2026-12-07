@@ -4,24 +4,16 @@ using UnityEngine;
 
 public class Checkpoint : MonoBehaviour
 {
-    // Start is called before the first frame update
-    void Start()
+    void OnTriggerEnter2D(Collider2D other)
     {
-        
-    }
+        if (other.GetComponentInParent<PlayerHealth>() == null && !other.CompareTag("Player")) return;
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
-void OnTriggerEnter2D(Collider2D other)
-    {
-        if (other.tag == "Player"){
-        
-            FindObjectOfType<levelmanger>().currentcheckpoint = this.gameObject;
-        
-    }
+        // levelmanger (used by DeadlyDrop and by PlayerHealth when "Use Level Manager Respawn" is ticked)
+        var lm = FindObjectOfType<levelmanger>();
+        if (lm != null) lm.currentcheckpoint = gameObject;
 
-}
+        // RespawnManager (used by PlayerHealth when Erik dies, Game Over retry and PitTrap)
+        var rm = FindObjectOfType<RespawnManager>();
+        if (rm != null) rm.SetCheckpoint(transform);
+    }
 }

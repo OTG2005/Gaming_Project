@@ -598,8 +598,8 @@ TextureImporter:
         y: 1045
         width: 240
         height: 306
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+      alignment: 9
+      pivot: {x: 0.5, y: 0.7091503}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -851,7 +851,7 @@ TextureImporter:
         width: 72
         height: 77
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -874,7 +874,7 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      erik_spritesheet_v2_18: 1130277730
+      erik_spritesheet_v2_5: -1884806535
       erik_spritesheet_v2_34: 504908978
       erik_spritesheet_v2_25: 237458657
       erik_spritesheet_v2_31: -772075657
@@ -907,8 +907,8 @@ TextureImporter:
       erik_spritesheet_v2_22: 383794900
       erik_spritesheet_v2_30: 1798679601
       erik_spritesheet_v2_32: 1703479946
-      erik_spritesheet_v2_5: -1884806535
       erik_spritesheet_v2_21: -843909207
+      erik_spritesheet_v2_18: 1130277730
   spritePackingTag: 
   pSDRemoveMatte: 0
   pSDShowRemoveMatteOption: 0

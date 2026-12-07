@@ -1,6 +1,5 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Collider2D), typeof(Rigidbody2D))]
 public class SpikedRing : MonoBehaviour, IDamageable
 {
     public int damage = 15;
@@ -9,41 +8,51 @@ public class SpikedRing : MonoBehaviour, IDamageable
     public LayerMask groundLayer;
     public string hitSound = "sfx_trap_snap";
 
+    Rigidbody2D body;
+    Collider2D ringCollider;
     Vector2 velocity;
-    bool launched;
 
     void Awake()
     {
-        var rb = GetComponent<Rigidbody2D>();
-        rb.bodyType = RigidbodyType2D.Kinematic;
-        GetComponent<Collider2D>().isTrigger = true;
+        body = GetComponent<Rigidbody2D>();
+        ringCollider = GetComponent<Collider2D>();
     }
 
     public void Launch(Vector2 direction, float speed)
     {
         velocity = direction.normalized * speed;
-        launched = true;
         Destroy(gameObject, lifetime);
     }
 
-    void Update()
+    void FixedUpdate()
     {
-        if (!launched) return;
-        transform.position += (Vector3)(velocity * Time.deltaTime);
-        transform.Rotate(0f, 0f, spinSpeed * Time.deltaTime);
+        body.MovePosition(body.position + velocity * Time.fixedDeltaTime);
+        body.MoveRotation(body.rotation + spinSpeed * Time.fixedDeltaTime);
     }
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        var hp = other.GetComponentInParent<PlayerHealth>();
-        if (hp != null)
+        if (!ringCollider.enabled) return;
+        PlayerHealth player = other.GetComponentInParent<PlayerHealth>();
+        bool hitGround = !other.isTrigger && (groundLayer.value & (1 << other.gameObject.layer)) != 0;
+        if (player == null && !hitGround) return;
+
+        if (player != null)
         {
-            hp.TakeDamage(damage, transform.position);
+            player.TakeDamage(damage, transform.position);
             SoundManager.Play(hitSound);
-            Destroy(gameObject);
         }
-        else if (((1 << other.gameObject.layer) & groundLayer.value) != 0) Destroy(gameObject);
+        BreakRing();
     }
 
-    public void TakeDamage(int amount, Vector2 from) { Destroy(gameObject); }
+    public void TakeDamage(int amount, Vector2 from)
+    {
+        BreakRing();
+    }
+
+    void BreakRing()
+    {
+        ringCollider.enabled = false;
+        Destroy(gameObject);
+    }
 }

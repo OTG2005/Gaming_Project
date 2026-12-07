@@ -16,6 +16,9 @@ public class DaggerRaider : MonoBehaviour, IDamageable
     public SpriteRenderer sr;
     public Transform player;
 
+    [Header("Ambush")]
+    public bool waitForPlayer = false;   // tick: stands still until an AmbushTrigger wakes him up
+
     private Rigidbody2D rb;
     private Animator anim;
     private int health;
@@ -41,6 +44,14 @@ public class DaggerRaider : MonoBehaviour, IDamageable
     {
         if (isDead || rb == null) return;
 
+        // Hiding behind the crates: stand still until woken up
+        if (waitForPlayer)
+        {
+            rb.velocity = new Vector2(0f, rb.velocity.y);
+            if (anim != null) anim.SetFloat("Speed", 0f);
+            return;
+        }
+
         // Chase the player on the X-axis when within noticeRange; otherwise patrol like SlimeEnemy
         if (player != null && Vector2.Distance(transform.position, player.position) <= noticeRange)
         {
@@ -59,6 +70,13 @@ public class DaggerRaider : MonoBehaviour, IDamageable
             anim.SetFloat("Speed", Mathf.Abs(rb.velocity.x));
             anim.SetFloat("Height", rb.velocity.y);
         }
+    }
+
+    // Called by AmbushTrigger when Erik lands behind the crates
+    public void WakeUp()
+    {
+        waitForPlayer = false;
+        if (sr != null && player != null) sr.flipX = player.position.x < transform.position.x;   // turn to face Erik
     }
 
     public void Flip()
@@ -107,7 +125,9 @@ public class DaggerRaider : MonoBehaviour, IDamageable
     public void TakeDamage(int amount, Vector2 fromPosition)
     {
         if (isDead) return;
+        Debug.Log($"Dagger Raider took {amount} damage from {fromPosition}");
 
+        waitForPlayer = false;   // hit while hiding -> fight back
         health -= amount;
         if (anim != null) anim.SetTrigger("Damage");
 

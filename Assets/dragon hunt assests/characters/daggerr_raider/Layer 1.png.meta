@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 013c13eedf1d6194091e1061b99e93d9
+guid: adc4f01f8a50040c98aa1d600e0a75bf
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -101,41 +101,17 @@ TextureImporter:
     overridden: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 3
-    buildTarget: Android
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 3
-    buildTarget: Windows Store Apps
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: dagger_raider_spritesheet_0
+      name: Layer 1_0
       rect:
         serializedVersion: 2
-        x: 131
-        y: 1520
-        width: 111
-        height: 230
+        x: 51
+        y: 1372
+        width: 100
+        height: 208
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -143,20 +119,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0a148a24a08d3c14c88cd097368df221
-      internalID: 914460597
+      spriteID: 8ee90e11b202c4162887c338b0a16652
+      internalID: 1626820938
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dagger_raider_spritesheet_1
+      name: Layer 1_1
       rect:
         serializedVersion: 2
-        x: 506
-        y: 1520
-        width: 110
-        height: 230
+        x: 391
+        y: 1373
+        width: 97
+        height: 207
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -164,20 +140,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: eabf6e906450ede4a8f1c386f3828605
-      internalID: 1966229805
+      spriteID: 932b0e771e0e34aad8bb1589ec37409e
+      internalID: 214917803
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dagger_raider_spritesheet_2
+      name: Layer 1_2
       rect:
         serializedVersion: 2
-        x: 878
-        y: 1520
-        width: 114
-        height: 231
+        x: 728
+        y: 1372
+        width: 101
+        height: 209
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -185,20 +161,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7de71f148a397924baadc8918684a6e2
-      internalID: -1121581004
+      spriteID: 92d5b7816ce2e4763884d28c7b8d3fe4
+      internalID: 2053649939
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dagger_raider_spritesheet_3
+      name: Layer 1_3
       rect:
         serializedVersion: 2
-        x: 1254
-        y: 1520
-        width: 111
-        height: 230
+        x: 1069
+        y: 1373
+        width: 98
+        height: 207
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -206,20 +182,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: dbdc3ab74b9fca142afef79b6e2bc613
-      internalID: 1020769929
+      spriteID: 3de25a9d2e294446db810a5334b12e2e
+      internalID: 1830249919
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dagger_raider_spritesheet_4
+      name: Layer 1_4
       rect:
         serializedVersion: 2
-        x: 105
-        y: 1268
-        width: 165
-        height: 214
+        x: 1
+        y: 1144
+        width: 193
+        height: 199
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -227,418 +203,19 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3c93c8bc8fb3d964b98337f3f9a963b9
-      internalID: 1864630519
+      spriteID: fc5cd7911a6f94d0da02546b54730c79
+      internalID: 1493117550
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dagger_raider_spritesheet_5
+      name: Layer 1_5
       rect:
         serializedVersion: 2
-        x: 479
-        y: 1268
-        width: 163
-        height: 215
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 44ef63d4bf7662a4ea61c42f24a79fd5
-      internalID: -456590773
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dagger_raider_spritesheet_6
-      rect:
-        serializedVersion: 2
-        x: 860
-        y: 1268
-        width: 153
-        height: 215
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 5fa98be9db7534c4a984b1c405db4862
-      internalID: -258043170
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dagger_raider_spritesheet_7
-      rect:
-        serializedVersion: 2
-        x: 1222
-        y: 1268
-        width: 168
-        height: 215
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e500f56e093fd5e4ea8efa283b01f98f
-      internalID: 71798659
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dagger_raider_spritesheet_8
-      rect:
-        serializedVersion: 2
-        x: 89
-        y: 1016
-        width: 200
-        height: 198
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 97811cb6966088d4cb9f3ec4515ea754
-      internalID: 215808629
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dagger_raider_spritesheet_9
-      rect:
-        serializedVersion: 2
-        x: 456
-        y: 1016
-        width: 230
-        height: 194
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 41cafd029db03a74aa4566ab38885ce7
-      internalID: -2083344396
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dagger_raider_spritesheet_10
-      rect:
-        serializedVersion: 2
-        x: 856
-        y: 1016
-        width: 166
-        height: 191
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 121eeb86d8287c4438caf618db9c5d60
-      internalID: -832779398
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dagger_raider_spritesheet_11
-      rect:
-        serializedVersion: 2
-        x: 1254
-        y: 1016
-        width: 109
-        height: 230
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 2b0f91d0a03d0bd41a24557d8d1129c6
-      internalID: 1545265013
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dagger_raider_spritesheet_12
-      rect:
-        serializedVersion: 2
-        x: 105
-        y: 764
-        width: 162
-        height: 166
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 7383e1c4fcfdd084597ed4a04710a199
-      internalID: 1768747353
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dagger_raider_spritesheet_13
-      rect:
-        serializedVersion: 2
-        x: 471
-        y: 764
-        width: 171
-        height: 188
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c02233a63aef7ea4297ceaefcd1039e3
-      internalID: 430730993
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dagger_raider_spritesheet_14
-      rect:
-        serializedVersion: 2
-        x: 841
-        y: 764
-        width: 177
-        height: 189
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 939493b9bed564e4dbdadc5e76c67867
-      internalID: -2072688408
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dagger_raider_spritesheet_15
-      rect:
-        serializedVersion: 2
-        x: 1205
-        y: 764
-        width: 192
-        height: 181
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: dbf604cc6284d854aaa890dea687c35b
-      internalID: 754838959
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dagger_raider_spritesheet_16
-      rect:
-        serializedVersion: 2
-        x: 108
-        y: 512
-        width: 162
-        height: 194
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 1b677067135860d4f838e50f37a57ee3
-      internalID: 244390852
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dagger_raider_spritesheet_17
-      rect:
-        serializedVersion: 2
-        x: 470
-        y: 512
-        width: 159
-        height: 219
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 1df0d55eba8ac014c8499fef36373b22
-      internalID: -942564759
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dagger_raider_spritesheet_18
-      rect:
-        serializedVersion: 2
-        x: 869
-        y: 512
-        width: 141
-        height: 195
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b9fb96910fe031b4d9866415d3633c8c
-      internalID: -666611749
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dagger_raider_spritesheet_19
-      rect:
-        serializedVersion: 2
-        x: 1203
-        y: 512
-        width: 201
-        height: 145
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f82dbb3a4ebc2d9419d141cc2ff2156d
-      internalID: 669713424
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dagger_raider_spritesheet_20
-      rect:
-        serializedVersion: 2
-        x: 104
-        y: 260
-        width: 164
-        height: 236
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: bb9dae651a574134ea2a2582b04e65ad
-      internalID: 1805903683
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dagger_raider_spritesheet_21
-      rect:
-        serializedVersion: 2
-        x: 477
-        y: 260
-        width: 231
-        height: 203
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 8d6b08f7e611be7439bb2660186efb48
-      internalID: 1172291752
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dagger_raider_spritesheet_22
-      rect:
-        serializedVersion: 2
-        x: 854
-        y: 260
-        width: 260
-        height: 201
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 5e75c848d182d48438556c824a87ba60
-      internalID: 723606375
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dagger_raider_spritesheet_23
-      rect:
-        serializedVersion: 2
-        x: 1237
-        y: 260
-        width: 144
-        height: 203
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 0b452f2a150715e489fe2e71249f5bd8
-      internalID: 1895232883
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dagger_raider_spritesheet_24
-      rect:
-        serializedVersion: 2
-        x: 75
-        y: 8
-        width: 165
+        x: 369
+        y: 1144
+        width: 121
         height: 200
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -647,20 +224,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5a250fa9ca125dc4d80b743032bf820d
-      internalID: -1264091209
+      spriteID: 727447a4dd7904e0f99c7ba212a655a3
+      internalID: 897693596
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dagger_raider_spritesheet_25
+      name: Layer 1_6
       rect:
         serializedVersion: 2
-        x: 443
-        y: 8
-        width: 221
-        height: 197
+        x: 723
+        y: 1145
+        width: 108
+        height: 199
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -668,20 +245,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 29e5c8a50f72ed748b8e07bc9d7fbf25
-      internalID: -443851077
+      spriteID: 1462a1363ffe34778a8feb83d1ada23c
+      internalID: -117230805
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dagger_raider_spritesheet_26
+      name: Layer 1_7
       rect:
         serializedVersion: 2
-        x: 872
-        y: 8
-        width: 139
-        height: 185
+        x: 1042
+        y: 1146
+        width: 126
+        height: 194
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -689,20 +266,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6d004a981ecd31b47b62b9b061f2aa98
-      internalID: -559642846
+      spriteID: 340e07c0cfdc74d3a8653388281532f1
+      internalID: -1868329645
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: dagger_raider_spritesheet_27
+      name: Layer 1_8
       rect:
         serializedVersion: 2
-        x: 1240
-        y: 8
-        width: 149
-        height: 198
+        x: 13
+        y: 916
+        width: 180
+        height: 178
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -710,8 +287,407 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 02211019c11565b40b65be24ecfc4903
-      internalID: 1806318530
+      spriteID: d3732df1d57aa470a96ec9309f1cf0cd
+      internalID: 153849967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Layer 1_9
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 916
+        width: 207
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02c389c1361f84fffaf9593a3ee42c0f
+      internalID: -1276474933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Layer 1_10
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 916
+        width: 148
+        height: 171
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 646caab5326114b7e862856280db1dbc
+      internalID: 321042323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Layer 1_11
+      rect:
+        serializedVersion: 2
+        x: 1069
+        y: 916
+        width: 97
+        height: 206
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 294ff31e914cd47d0ac38dbd9cdb2d3f
+      internalID: -654929214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Layer 1_12
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 688
+        width: 143
+        height: 148
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 88b7666eacd784a53961e19781817ff6
+      internalID: -1003539059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Layer 1_13
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 688
+        width: 151
+        height: 168
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c45f806258b2247889caa7684acb9635
+      internalID: -1789986083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Layer 1_14
+      rect:
+        serializedVersion: 2
+        x: 695
+        y: 687
+        width: 157
+        height: 170
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8acc9683b5c8b49a3ace838c69c2cde7
+      internalID: 70280210
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Layer 1_15
+      rect:
+        serializedVersion: 2
+        x: 1025
+        y: 688
+        width: 172
+        height: 162
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f9d5da25ea2c47edb3ce8a2fde51786
+      internalID: 56485434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Layer 1_16
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 460
+        width: 145
+        height: 172
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a7544d23874a14d0ca223f671db5fc1e
+      internalID: -1493105849
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Layer 1_17
+      rect:
+        serializedVersion: 2
+        x: 358
+        y: 460
+        width: 142
+        height: 195
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd41735e9cdf44a7fac0d8cfa3eeb8bc
+      internalID: -1603900887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Layer 1_18
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 460
+        width: 127
+        height: 174
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e65bcf1e54c7b4e639a949fd7b62917d
+      internalID: -738373405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Layer 1_19
+      rect:
+        serializedVersion: 2
+        x: 1023
+        y: 460
+        width: 179
+        height: 129
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 57db4150362c4418f8d94f2fac99e2b0
+      internalID: 986326891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Layer 1_20
+      rect:
+        serializedVersion: 2
+        x: 27
+        y: 230
+        width: 145
+        height: 211
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 832d0bf8ee3a143c3a6c80064fd05ac7
+      internalID: -294628083
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Layer 1_21
+      rect:
+        serializedVersion: 2
+        x: 365
+        y: 230
+        width: 206
+        height: 182
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b1d41824dd694442b31cff46d83a856
+      internalID: 1805945592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Layer 1_22
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 230
+        width: 234
+        height: 181
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca6163a91eb9548e9a359ce10c20b464
+      internalID: 1026605456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Layer 1_23
+      rect:
+        serializedVersion: 2
+        x: 1054
+        y: 230
+        width: 128
+        height: 182
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63d492bebb25d4845a13d0b312eef4f0
+      internalID: 773077301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Layer 1_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2
+        width: 148
+        height: 179
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 951824af34e294f1f93f57fa8d334c86
+      internalID: 964585349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Layer 1_25
+      rect:
+        serializedVersion: 2
+        x: 334
+        y: 1
+        width: 197
+        height: 177
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 31cd69641687342afb74a64fb7336dc8
+      internalID: -1355726122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Layer 1_26
+      rect:
+        serializedVersion: 2
+        x: 722
+        y: 0
+        width: 131
+        height: 167
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0ecced337d4d44eaabf7a4d0176a76e
+      internalID: 547449032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Layer 1_27
+      rect:
+        serializedVersion: 2
+        x: 1056
+        y: 2
+        width: 133
+        height: 177
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06f3d6e40b0dd42048c962d18f2a9463
+      internalID: -1458846084
       vertices: []
       indices: 
       edges: []
@@ -727,34 +703,34 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      dagger_raider_spritesheet_6: -258043170
-      dagger_raider_spritesheet_0: 914460597
-      dagger_raider_spritesheet_7: 71798659
-      dagger_raider_spritesheet_18: -666611749
-      dagger_raider_spritesheet_4: 1864630519
-      dagger_raider_spritesheet_14: -2072688408
-      dagger_raider_spritesheet_15: 754838959
-      dagger_raider_spritesheet_23: 1895232883
-      dagger_raider_spritesheet_25: -443851077
-      dagger_raider_spritesheet_11: 1545265013
-      dagger_raider_spritesheet_2: -1121581004
-      dagger_raider_spritesheet_17: -942564759
-      dagger_raider_spritesheet_10: -832779398
-      dagger_raider_spritesheet_9: -2083344396
-      dagger_raider_spritesheet_13: 430730993
-      dagger_raider_spritesheet_16: 244390852
-      dagger_raider_spritesheet_12: 1768747353
-      dagger_raider_spritesheet_27: 1806318530
-      dagger_raider_spritesheet_22: 723606375
-      dagger_raider_spritesheet_26: -559642846
-      dagger_raider_spritesheet_1: 1966229805
-      dagger_raider_spritesheet_5: -456590773
-      dagger_raider_spritesheet_19: 669713424
-      dagger_raider_spritesheet_21: 1172291752
-      dagger_raider_spritesheet_3: 1020769929
-      dagger_raider_spritesheet_24: -1264091209
-      dagger_raider_spritesheet_20: 1805903683
-      dagger_raider_spritesheet_8: 215808629
+      Layer 1_17: -1603900887
+      Layer 1_14: 70280210
+      Layer 1_16: -1493105849
+      Layer 1_1: 214917803
+      Layer 1_8: 153849967
+      Layer 1_7: -1868329645
+      Layer 1_26: 547449032
+      Layer 1_15: 56485434
+      Layer 1_21: 1805945592
+      Layer 1_3: 1830249919
+      Layer 1_10: 321042323
+      Layer 1_11: -654929214
+      Layer 1_19: 986326891
+      Layer 1_0: 1626820938
+      Layer 1_22: 1026605456
+      Layer 1_12: -1003539059
+      Layer 1_6: -117230805
+      Layer 1_27: -1458846084
+      Layer 1_4: 1493117550
+      Layer 1_24: 964585349
+      Layer 1_23: 773077301
+      Layer 1_5: 897693596
+      Layer 1_2: 2053649939
+      Layer 1_9: -1276474933
+      Layer 1_18: -738373405
+      Layer 1_20: -294628083
+      Layer 1_25: -1355726122
+      Layer 1_13: -1789986083
   spritePackingTag: 
   pSDRemoveMatte: 0
   pSDShowRemoveMatteOption: 0

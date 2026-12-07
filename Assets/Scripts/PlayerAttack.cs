@@ -1,112 +1,120 @@
-
+using System.Collections.Generic;
 using UnityEngine;
 using DragonHunt.Level4;
 
-/// <summary>
-/// Makes Erik's axe hit enemies, Shield Bearers,
-/// barricades and village cages.
-/// </summary>
 public class PlayerAttack : MonoBehaviour
 {
-    public KeyCode attackKey = KeyCode.X;
+    public KeyCode attackKey;
     public int damage = 25;
     public float range = 0.9f;
     public float hitDelay = 0.15f;
     public float cooldown = 0.4f;
     public LayerMask enemyLayers;
     public Vector2 offset = new Vector2(0.7f, 0.3f);
+    public bool useAnimationEvent;
 
-    SpriteRenderer sr;
+    SpriteRenderer sprite;
+    Animator animator;
     PlayerHealth health;
     float cooldownTimer;
+    bool swingPending;
+    readonly HashSet<IDamageable> hitTargets = new HashSet<IDamageable>();
 
     void Awake()
     {
-        sr = GetComponent<SpriteRenderer>();
+        sprite = GetComponent<SpriteRenderer>();
+        animator = GetComponent<Animator>();
         health = GetComponent<PlayerHealth>();
     }
 
     void Update()
     {
-        if (PauseMenu.IsPaused ||
-            (health != null && health.IsDead))
-            return;
+        if (PauseMenu.IsPaused || (health != null && health.IsDead)) return;
+        cooldownTimer -= Time.deltaTime;
+        if (Input.GetKeyDown(attackKey)) StartSwing();
+    }
 
-        if (cooldownTimer > 0f)
-            cooldownTimer -= Time.deltaTime;
+    void StartSwing()
+    {
+        if (cooldownTimer > 0f || PauseMenu.IsPaused || (health != null && health.IsDead)) return;
+        cooldownTimer = cooldown;
 
-        if (cooldownTimer <= 0f &&
-            Input.GetKeyDown(attackKey))
+        if (useAnimationEvent)
         {
-            Debug.Log("ATTACK key pressed");
-
-            cooldownTimer = cooldown;
+            swingPending = true;
+            animator.Play("Base Layer.hit", 0, 0f);
+            SoundManager.Play("axe_swing");
+        }
+        else
+        {
             Invoke(nameof(DoHit), hitDelay);
         }
     }
 
-    Vector2 HitPoint()
+    // Called by the contact frame in Level 2's attack clip.
+    public void OnAxeImpact()
     {
-        float dir = (sr != null && sr.flipX) ? -1f : 1f;
+        if (!useAnimationEvent || !swingPending) return;
+        swingPending = false;
+        if (health == null || !health.IsDead) DoHit();
+    }
 
-        return (Vector2)transform.position +
-               new Vector2(offset.x * dir, offset.y);
+    void OnDisable()
+    {
+        swingPending = false;
+    }
+
+    Vector2 HitPoint(float facing)
+    {
+        return (Vector2)transform.position + new Vector2(offset.x * facing, offset.y);
     }
 
     void DoHit()
     {
-        // Detect enemies on the Enemy layer.
-        foreach (var col in Physics2D.OverlapCircleAll(
-            HitPoint(), range, enemyLayers))
+        float facing = sprite != null && sprite.flipX ? -1f : 1f;
+        bool hitSoundPlayed = false;
+        hitTargets.Clear();
+        foreach (Collider2D collider in Physics2D.OverlapCircleAll(HitPoint(facing), range, enemyLayers))
         {
-            // Normal enemies.
-            var target = col.GetComponentInParent<IDamageable>();
+            IDamageable target = collider.GetComponentInParent<IDamageable>();
+            if (target == null) continue;
 
-            if (target != null)
-                target.TakeDamage(damage, transform.position);
+            if (useAnimationEvent)
+            {
+                bool cageBehind = target is DragonCage && (collider.bounds.center.x - transform.position.x) * facing <= 0f;
+                if (cageBehind || !hitTargets.Add(target)) continue;
+
+                if (!hitSoundPlayed && !(target is DragonCage))
+                {
+                    SoundManager.Play("axe_hit");
+                    hitSoundPlayed = true;
+                }
+            }
+            target.TakeDamage(damage, transform.position);
         }
 
-        // Detect all nearby objects, regardless of layer.
-        var all = Physics2D.OverlapCircleAll(HitPoint(), range);
-
-        Debug.Log("DoHit: circle overlaps " + all.Length + " colliders");
-
-        foreach (var col in all)
+        // Level 4 targets that are not on the Enemy layer / not IDamageable: Shield Bearers, barricades, village cages
+        var shields = new HashSet<ShieldFighter>();
+        var barricades = new HashSet<BreakableBarricade>();
+        var cages = new HashSet<VillageDragonCage>();
+        foreach (Collider2D collider in Physics2D.OverlapCircleAll(HitPoint(facing), range))
         {
-            Debug.Log("Overlap: " + col.name);
+            var shield = collider.GetComponentInParent<ShieldFighter>();
+            if (shield != null && shields.Add(shield)) shield.Hit(transform.position);
 
-            // NEW: Detect Shield Bearer directly.
-            var shield = col.GetComponentInParent<ShieldFighter>();
+            var barricade = collider.GetComponentInParent<BreakableBarricade>();
+            if (barricade != null && barricades.Add(barricade)) barricade.OnAxeHit(null);
 
-            if (shield != null)
-            {
-                Debug.Log("SHIELD BEARER HIT!");
-
-                shield.Hit(transform.position);
-            }
-
-            // Barricades.
-            var barricade =
-                col.GetComponentInParent<BreakableBarricade>();
-
-            if (barricade != null)
-                barricade.OnAxeHit(null);
-
-            // Village cages.
-            var cage =
-                col.GetComponentInParent<VillageDragonCage>();
-
-            if (cage != null)
-                cage.OnAxeHit(null);
+            var cage = collider.GetComponentInParent<VillageDragonCage>();
+            if (cage != null && cages.Add(cage)) cage.OnAxeHit(null);
         }
     }
 
     void OnDrawGizmosSelected()
     {
-        if (sr == null)
-            sr = GetComponent<SpriteRenderer>();
-
+        if (sprite == null) sprite = GetComponent<SpriteRenderer>();
+        float facing = sprite != null && sprite.flipX ? -1f : 1f;
         Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(HitPoint(), range);
+        Gizmos.DrawWireSphere(HitPoint(facing), range);
     }
 }

@@ -60,12 +60,13 @@ public static class BurningStreetsSetup
         Box(obj, false);
     }
 
-    static void Fire(float x)
+    static void Fire(float x, float delay = 0f)
     {
         var obj = Prop("Street fire", Art + "StreetFire.png", x, Street + .38f, 1.25f, .76f);
         Box(obj, true);
         var fire = obj.AddComponent<FireHazard>();
         fire.pulsing = true;
+        fire.startDelay = delay;
         fire.flameSprite = obj.GetComponent<SpriteRenderer>();
     }
 
@@ -87,6 +88,7 @@ public static class BurningStreetsSetup
         cp.unlitSprite = cp.postRenderer.sprite;
         cp.litSprite = SpriteAt(Props + "cp_lit.png");
         cp.startLit = first;
+        cp.lightSoundKey = "checkpoint_light";
         return cp;
     }
 
@@ -94,6 +96,9 @@ public static class BurningStreetsSetup
     {
         var obj = Prop("Spiked Ring", Art + "SpikedRing.png", 0, 0, .65f, .65f);
         Box(obj, true);
+        // Match Erik's axe mask without attracting his allies away from the Engineers.
+        obj.layer = LayerMask.NameToLayer("Water");
+        obj.AddComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic;
         var ring = obj.AddComponent<SpikedRing>();
         ring.groundLayer = LayerMask.GetMask("Ground");
         ring.hitSound = "player_hurt";
@@ -120,6 +125,9 @@ public static class BurningStreetsSetup
             x, Street + 1.15f, 1.6f, 2.3f, 3);
         hunter.layer = LayerMask.NameToLayer("Enemy");
         Box(hunter, false);
+        hunter.AddComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic;
+        hunter.AddComponent<Animator>().runtimeAnimatorController =
+            AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(Art + "Trap Engineer.controller");
         var engineer = hunter.AddComponent<TrapEngineer>();
         engineer.cage = cage;
         engineer.freya = freya;
@@ -188,7 +196,7 @@ public static class BurningStreetsSetup
     public static void Build()
     {
         var scene = EditorSceneManager.OpenScene(ScenePath);
-        if (GameObject.Find("The Burning Streets")) return;
+        if (GameObject.Find("The Burning Streets") || Object.FindObjectOfType<ShadowNet>() != null) return;
         foreach (var name in new[]{"DragonCage","HuntersNet","SpikedRing","StreetFire"})
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(Art + name + ".png");
@@ -207,12 +215,12 @@ public static class BurningStreetsSetup
         var pc = hp.GetComponent<PlayerController>();
         pc.jumpHeight = 7;
         var attack = hp.GetComponent<PlayerAttack>();
-        attack.attackKey = KeyCode.R;
+        attack.attackKey = KeyCode.X;
         attack.enemyLayers = LayerMask.GetMask("Enemy","Water");
         var animation = hp.GetComponent<PlayerAnimatorParams>();
-        if (animation) animation.attackKey = KeyCode.R;
+        if (animation) animation.attackKey = KeyCode.X;
         var sounds = hp.GetComponent<PlayerSounds>();
-        if (sounds) sounds.attackKey = KeyCode.R;
+        if (sounds) sounds.attackKey = KeyCode.X;
         SetupFreya(hp);
         RetryPanel(hp);
         var rm = route.gameObject.AddComponent<RespawnManager>();
@@ -236,7 +244,7 @@ public static class BurningStreetsSetup
         var rune = Prop("Hidden silver rune",Props+"rune.png",24.4f,Street+3.7f,.6f,.75f);
         Box(rune,true);
         rune.AddComponent<SilverRune>();
-        Fire(27);
+        Fire(27, 1.5f);
         Beam(33);
         Encounter(37,ring);
         var shadow = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/prefab/Shadow.prefab"));
@@ -257,8 +265,7 @@ public static class BurningStreetsSetup
         gate.isTrigger = true;
         var finish = exit.AddComponent<LevelExit>();
         finish.nextSceneName = "Level_3";
-        finish.mustClear = new EnemyWave[0];
-        Sign("THE BURNING STREETS\nSpace  Jump     R  Axe",-4,.9f);
+        finish.requiredClearedObstacle = net;
         Sign("K  Call Shadow",43,2.1f);
         var pit = new GameObject("Below the street");
         pit.transform.SetParent(route);
