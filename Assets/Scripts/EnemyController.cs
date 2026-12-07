@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -16,11 +17,15 @@ public class EnemyController : MonoBehaviour, IDamageable
 {
     [Header("Enemy (Lab 6 super class)")]
     public float maxSpeed = 2f;             // walking / running speed
-    public int damage = 10;                 // damage when Erik touches the enemy
+    public int damage = 10;                 // damage of the enemy's own attacks / bolts (and of touching him if "Damage On Touch" is on)
+    [Tooltip("OFF: just touching an enemy doesn't hurt - only his attacks do (the Warlord's strikes, the bolts).")]
+    public bool damageOnTouch = false;
     public SpriteRenderer sr;
     public int maxHealth = 50;
     public bool spriteFacesRight = true;    // all the sprite sheets face RIGHT
     public LayerMask groundLayer;           // tick "Ground"
+    [Tooltip("Very heavy, so Erik and Astrid can't push the enemy around (Erik's mass is about 10).")]
+    public float bodyMass = 1000f;
 
     [Header("Scenario")]
     [Tooltip("ON for the bosses: they don't fight until the BossScenario calls StartFight().")]
@@ -65,6 +70,8 @@ public class EnemyController : MonoBehaviour, IDamageable
         col = GetComponent<Collider2D>();
         if (sr == null) sr = GetComponent<SpriteRenderer>();
         rb.freezeRotation = true;
+        rb.useAutoMass = false;
+        rb.mass = bodyMass;                     // the player doesn't push the enemies
         Health = maxHealth;
         if (groundLayer.value == 0) groundLayer = LayerMask.GetMask("Ground");
         if (bossBarRoot != null) bossBarRoot.SetActive(false);
@@ -119,6 +126,56 @@ public class EnemyController : MonoBehaviour, IDamageable
         rb.velocity = Vector2.zero;
     }
 
+    // ------------------------------------------------------------------ no collisions while the scenario moves him
+    // While "pass through" is on, the boss doesn't collide with Erik, Astrid, Shadow or other enemies
+    // (he still stands on the ground). The BossScenario turns it on at the start and off when the boss
+    // has reached his waiting position.
+    public bool PassThrough { get; private set; }
+    readonly System.Collections.Generic.List<KeyValuePair<Collider2D, Collider2D>> ignoredPairs =
+        new System.Collections.Generic.List<KeyValuePair<Collider2D, Collider2D>>();
+    Coroutine passThroughRoutine;
+
+    public void SetPassThrough(bool on)
+    {
+        if (on == PassThrough) return;
+        PassThrough = on;
+        if (on) passThroughRoutine = StartCoroutine(PassThroughLoop());
+        else
+        {
+            if (passThroughRoutine != null) StopCoroutine(passThroughRoutine);
+            passThroughRoutine = null;
+            foreach (var pair in ignoredPairs)
+                if (pair.Key != null && pair.Value != null) Physics2D.IgnoreCollision(pair.Key, pair.Value, false);
+            ignoredPairs.Clear();
+        }
+    }
+
+    System.Collections.IEnumerator PassThroughLoop()
+    {
+        while (PassThrough && !IsDead)
+        {
+            // (re-checked every 0.2 s: the army spawns while the boss is still walking)
+            var mine = GetComponentsInChildren<Collider2D>();
+            foreach (var other in FindObjectsOfType<Collider2D>())
+            {
+                if (other == null || other.isTrigger || other.transform.IsChildOf(transform)) continue;
+                if (((1 << other.gameObject.layer) & groundLayer.value) != 0) continue;     // he still stands on the ground
+                if (other.GetComponentInParent<PlayerHealth>() == null && other.GetComponentInParent<Freya_Controller>() == null &&
+                    other.GetComponentInParent<Shadow>() == null && other.GetComponentInParent<EnemyController>() == null) continue;
+                foreach (var m in mine)
+                {
+                    if (m == null || m.isTrigger || Physics2D.GetIgnoreCollision(m, other)) continue;
+                    Physics2D.IgnoreCollision(m, other, true);
+                    ignoredPairs.Add(new KeyValuePair<Collider2D, Collider2D>(m, other));
+                }
+            }
+            yield return new WaitForSeconds(0.2f);
+        }
+    }
+
+    /// A defeated boss lies there and talks (moves his mouth and hand) while the defeat line plays.
+    public void SetTalking(bool on) { AnimBool("Talking", on); }
+
     /// Turn towards Erik (used while the boss talks).
     public void LookAtPlayer() { if (player != null) Face(player.position.x - transform.position.x); }
 
@@ -165,7 +222,12 @@ public class EnemyController : MonoBehaviour, IDamageable
     {
         IsDead = true;
         Health = 0;
-        AnimBool("Dead", true);                 // Any State -> Defeat
+        if (waitForScenario)                    // a boss: falls over with his own sprite sheet (Dying -> DownIdle -> Talking)
+        {
+            AnimBool("BossDeath", true);
+            AnimTrigger("BossDie");
+        }
+        AnimBool("Dead", true);                 // Any State -> Defeat (the armies)
         ClipPlayer.Play(defeatSfx);
         if (bossBarRoot != null) bossBarRoot.SetActive(false);
         rb.velocity = Vector2.zero;
@@ -187,7 +249,7 @@ public class EnemyController : MonoBehaviour, IDamageable
     {
         sr.color = c;
         yield return new WaitForSeconds(0.1f);
-        if (!IsDead) sr.color = Color.white;
+        if (!(IsDead && fadeOutWhenDefeated)) sr.color = Color.white;   // (a boss that fell over must not stay red)
     }
 
     protected void UpdateBossBar() { if (bossBar != null) bossBar.SetValue(HealthPercent); }
@@ -199,7 +261,7 @@ public class EnemyController : MonoBehaviour, IDamageable
 
     protected virtual void HurtPlayer(Collider2D other)
     {
-        if (IsDead || !FightStarted || damage <= 0) return;
+        if (!damageOnTouch || IsDead || !FightStarted || damage <= 0) return;
         var hp = other.GetComponentInParent<PlayerHealth>();
         if (hp != null) hp.TakeDamage(damage, transform.position);   // (PlayerHealth has its own immunity time)
     }
