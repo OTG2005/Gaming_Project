@@ -54,7 +54,7 @@ public class PlayerAnimatorParams : MonoBehaviour
             animator.SetTrigger("attack");
         }
 
-        if (health != null)
+        if (health != null && (playerAttack == null || !playerAttack.IsWindingUp))
         {
             if (health.Health < lastHealth) animator.SetTrigger("damage");
             lastHealth = health.Health;

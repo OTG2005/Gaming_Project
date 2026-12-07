@@ -202,12 +202,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxSpeed: 1.5
   damage: 10
+  damageOnTouch: 0
   sr: {fileID: 0}
   maxHealth: 25
   spriteFacesRight: 1
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
+  bodyMass: 1000
   waitForScenario: 0
   scriptedMoveSpeed: 4.5
   bossBarRoot: {fileID: 0}

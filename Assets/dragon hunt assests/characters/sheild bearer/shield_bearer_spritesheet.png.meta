@@ -33,7 +33,7 @@ TextureImporter:
   maxTextureSize: 2048
   textureSettings:
     serializedVersion: 2
-    filterMode: 1
+    filterMode: 0
     aniso: 1
     mipBias: 0
     wrapU: 1
@@ -731,7 +731,6 @@ TextureImporter:
       shield_bearer_spritesheet_3: 229970478
       shield_bearer_spritesheet_15: 835553107
       shield_bearer_spritesheet_10: 1300508652
-      shield_bearer_spritesheet_26: -967651854
       shield_bearer_spritesheet_27: 188773305
       shield_bearer_spritesheet_14: 917122304
       shield_bearer_spritesheet_22: -1903186262
@@ -750,6 +749,7 @@ TextureImporter:
       shield_bearer_spritesheet_12: -1877850206
       shield_bearer_spritesheet_9: 360219401
       shield_bearer_spritesheet_11: 1455229938
+      shield_bearer_spritesheet_26: -967651854
       shield_bearer_spritesheet_20: 1558700505
       shield_bearer_spritesheet_13: -807173030
       shield_bearer_spritesheet_17: 2077515555

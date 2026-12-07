@@ -108,12 +108,12 @@ TextureImporter:
       name: warlord_army_spritesheet_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 825
-        width: 256
-        height: 199
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5176}
+        x: 96
+        y: 843
+        width: 77
+        height: 175
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -129,12 +129,12 @@ TextureImporter:
       name: warlord_army_spritesheet_1
       rect:
         serializedVersion: 2
-        x: 256
-        y: 825
-        width: 256
-        height: 199
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5176}
+        x: 350
+        y: 843
+        width: 78
+        height: 175
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -150,12 +150,12 @@ TextureImporter:
       name: warlord_army_spritesheet_2
       rect:
         serializedVersion: 2
-        x: 512
-        y: 825
-        width: 256
-        height: 199
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5176}
+        x: 616
+        y: 843
+        width: 78
+        height: 175
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -171,12 +171,12 @@ TextureImporter:
       name: warlord_army_spritesheet_3
       rect:
         serializedVersion: 2
-        x: 768
-        y: 825
-        width: 256
-        height: 199
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5176}
+        x: 843
+        y: 843
+        width: 99
+        height: 175
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -192,12 +192,12 @@ TextureImporter:
       name: warlord_army_spritesheet_4
       rect:
         serializedVersion: 2
-        x: 0
-        y: 701
-        width: 256
-        height: 124
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6935}
+        x: 76
+        y: 702
+        width: 137
+        height: 105
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -213,12 +213,12 @@ TextureImporter:
       name: warlord_army_spritesheet_5
       rect:
         serializedVersion: 2
-        x: 256
-        y: 701
-        width: 256
-        height: 124
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6935}
+        x: 338
+        y: 703
+        width: 133
+        height: 98
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -234,12 +234,12 @@ TextureImporter:
       name: warlord_army_spritesheet_6
       rect:
         serializedVersion: 2
-        x: 512
-        y: 701
-        width: 256
-        height: 124
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6935}
+        x: 589
+        y: 703
+        width: 133
+        height: 101
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -255,12 +255,12 @@ TextureImporter:
       name: warlord_army_spritesheet_7
       rect:
         serializedVersion: 2
-        x: 768
-        y: 701
-        width: 256
-        height: 124
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6935}
+        x: 853
+        y: 703
+        width: 134
+        height: 102
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -276,12 +276,12 @@ TextureImporter:
       name: warlord_army_spritesheet_8
       rect:
         serializedVersion: 2
-        x: 0
-        y: 554
-        width: 256
-        height: 147
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6259}
+        x: 68
+        y: 562
+        width: 120
+        height: 104
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -297,12 +297,12 @@ TextureImporter:
       name: warlord_army_spritesheet_9
       rect:
         serializedVersion: 2
-        x: 256
-        y: 554
-        width: 256
-        height: 147
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6259}
+        x: 325
+        y: 562
+        width: 140
+        height: 98
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -318,12 +318,12 @@ TextureImporter:
       name: warlord_army_spritesheet_10
       rect:
         serializedVersion: 2
-        x: 512
-        y: 554
-        width: 256
-        height: 147
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6259}
+        x: 599
+        y: 561
+        width: 135
+        height: 91
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -339,12 +339,12 @@ TextureImporter:
       name: warlord_army_spritesheet_11
       rect:
         serializedVersion: 2
-        x: 768
-        y: 554
-        width: 256
-        height: 147
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6259}
+        x: 872
+        y: 561
+        width: 73
+        height: 139
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -360,12 +360,12 @@ TextureImporter:
       name: warlord_army_spritesheet_12
       rect:
         serializedVersion: 2
-        x: 0
-        y: 418
-        width: 256
-        height: 136
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6471}
+        x: 90
+        y: 421
+        width: 122
+        height: 83
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -381,12 +381,12 @@ TextureImporter:
       name: warlord_army_spritesheet_13
       rect:
         serializedVersion: 2
-        x: 256
-        y: 418
-        width: 256
-        height: 136
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6471}
+        x: 342
+        y: 422
+        width: 111
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -402,12 +402,12 @@ TextureImporter:
       name: warlord_army_spritesheet_14
       rect:
         serializedVersion: 2
-        x: 512
-        y: 418
-        width: 256
-        height: 136
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6471}
+        x: 586
+        y: 422
+        width: 121
+        height: 125
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -423,12 +423,12 @@ TextureImporter:
       name: warlord_army_spritesheet_15
       rect:
         serializedVersion: 2
-        x: 768
-        y: 418
-        width: 256
-        height: 136
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6471}
+        x: 846
+        y: 422
+        width: 131
+        height: 119
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -444,12 +444,12 @@ TextureImporter:
       name: warlord_army_spritesheet_16
       rect:
         serializedVersion: 2
-        x: 0
-        y: 279
-        width: 256
-        height: 139
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6259}
+        x: 65
+        y: 281
+        width: 101
+        height: 134
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -465,12 +465,12 @@ TextureImporter:
       name: warlord_army_spritesheet_17
       rect:
         serializedVersion: 2
-        x: 256
-        y: 279
-        width: 256
-        height: 139
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6259}
+        x: 331
+        y: 281
+        width: 108
+        height: 131
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -486,12 +486,12 @@ TextureImporter:
       name: warlord_army_spritesheet_18
       rect:
         serializedVersion: 2
-        x: 512
-        y: 279
-        width: 256
-        height: 139
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6259}
+        x: 607
+        y: 386
+        width: 7
+        height: 4
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -507,12 +507,12 @@ TextureImporter:
       name: warlord_army_spritesheet_19
       rect:
         serializedVersion: 2
-        x: 768
-        y: 279
-        width: 256
-        height: 139
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6259}
+        x: 607
+        y: 286
+        width: 122
+        height: 98
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -528,12 +528,12 @@ TextureImporter:
       name: warlord_army_spritesheet_20
       rect:
         serializedVersion: 2
-        x: 0
-        y: 129
-        width: 256
-        height: 150
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6467}
+        x: 849
+        y: 281
+        width: 126
+        height: 73
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -549,12 +549,12 @@ TextureImporter:
       name: warlord_army_spritesheet_21
       rect:
         serializedVersion: 2
-        x: 256
-        y: 129
-        width: 256
-        height: 150
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6467}
+        x: 80
+        y: 141
+        width: 120
+        height: 136
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -570,12 +570,12 @@ TextureImporter:
       name: warlord_army_spritesheet_22
       rect:
         serializedVersion: 2
-        x: 512
-        y: 129
-        width: 256
-        height: 150
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6467}
+        x: 350
+        y: 141
+        width: 170
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -591,12 +591,12 @@ TextureImporter:
       name: warlord_army_spritesheet_23
       rect:
         serializedVersion: 2
-        x: 768
-        y: 129
-        width: 256
-        height: 150
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6467}
+        x: 597
+        y: 141
+        width: 140
+        height: 90
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -612,12 +612,12 @@ TextureImporter:
       name: warlord_army_spritesheet_24
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 256
-        height: 129
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6744}
+        x: 855
+        y: 141
+        width: 132
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -633,12 +633,12 @@ TextureImporter:
       name: warlord_army_spritesheet_25
       rect:
         serializedVersion: 2
-        x: 256
-        y: 0
-        width: 256
-        height: 129
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6744}
+        x: 70
+        y: 2
+        width: 124
+        height: 114
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -654,12 +654,12 @@ TextureImporter:
       name: warlord_army_spritesheet_26
       rect:
         serializedVersion: 2
-        x: 512
-        y: 0
-        width: 256
-        height: 129
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6744}
+        x: 348
+        y: 2
+        width: 103
+        height: 105
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -675,12 +675,12 @@ TextureImporter:
       name: warlord_army_spritesheet_27
       rect:
         serializedVersion: 2
-        x: 768
-        y: 0
-        width: 256
-        height: 129
-      alignment: 9
-      pivot: {x: 0.5, y: 0.6744}
+        x: 619
+        y: 2
+        width: 85
+        height: 102
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
@@ -688,6 +688,27 @@ TextureImporter:
       bones: []
       spriteID: ae96da58865a2a3e0ff7c40d11f034d4
       internalID: -1865604078
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: warlord_army_spritesheet_28
+      rect:
+        serializedVersion: 2
+        x: 865
+        y: 2
+        width: 121
+        height: 102
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 809b6c84c9a166f4093779bd7158316a
+      internalID: -1470379661
       vertices: []
       indices: 
       edges: []
@@ -703,34 +724,35 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      warlord_army_spritesheet_0: -167787203
-      warlord_army_spritesheet_1: 2096416438
       warlord_army_spritesheet_2: -1903287511
-      warlord_army_spritesheet_3: 1659438376
-      warlord_army_spritesheet_4: 1437151557
-      warlord_army_spritesheet_5: 668150086
-      warlord_army_spritesheet_6: 525830533
-      warlord_army_spritesheet_7: 1626082794
-      warlord_army_spritesheet_8: 25585750
-      warlord_army_spritesheet_9: -1247977002
-      warlord_army_spritesheet_10: 1634007426
-      warlord_army_spritesheet_11: -587719277
       warlord_army_spritesheet_12: 1952012081
-      warlord_army_spritesheet_13: 455107359
-      warlord_army_spritesheet_14: 463662182
+      warlord_army_spritesheet_22: -1252487476
+      warlord_army_spritesheet_8: 25585750
+      warlord_army_spritesheet_7: 1626082794
+      warlord_army_spritesheet_0: -167787203
+      warlord_army_spritesheet_6: 525830533
+      warlord_army_spritesheet_10: 1634007426
+      warlord_army_spritesheet_21: -278243568
+      warlord_army_spritesheet_28: -1470379661
       warlord_army_spritesheet_15: 1016464221
       warlord_army_spritesheet_16: 1179546543
-      warlord_army_spritesheet_17: -298064273
-      warlord_army_spritesheet_18: -1898626996
-      warlord_army_spritesheet_19: -1017484421
-      warlord_army_spritesheet_20: 791925086
-      warlord_army_spritesheet_21: -278243568
-      warlord_army_spritesheet_22: -1252487476
-      warlord_army_spritesheet_23: 1813233933
+      warlord_army_spritesheet_3: 1659438376
+      warlord_army_spritesheet_1: 2096416438
       warlord_army_spritesheet_24: 679099903
       warlord_army_spritesheet_25: -2100925036
-      warlord_army_spritesheet_26: -8533265
+      warlord_army_spritesheet_5: 668150086
+      warlord_army_spritesheet_17: -298064273
       warlord_army_spritesheet_27: -1865604078
+      warlord_army_spritesheet_26: -8533265
+      warlord_army_spritesheet_14: 463662182
+      warlord_army_spritesheet_18: -1898626996
+      warlord_army_spritesheet_9: -1247977002
+      warlord_army_spritesheet_19: -1017484421
+      warlord_army_spritesheet_11: -587719277
+      warlord_army_spritesheet_13: 455107359
+      warlord_army_spritesheet_20: 791925086
+      warlord_army_spritesheet_23: 1813233933
+      warlord_army_spritesheet_4: 1437151557
   spritePackingTag: 
   pSDRemoveMatte: 0
   pSDShowRemoveMatteOption: 0

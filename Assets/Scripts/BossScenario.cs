@@ -37,7 +37,8 @@ public class BossScenario : MonoBehaviour
     public bool requireArmyCleared = true;  // the fight only starts when the whole army is defeated
 
     [Header("Voice lines")]
-    public AudioClip introClip;             // at the meet checkpoint (once)
+    public NPCDialogue introDialogue;       // the intro as a dialogue box + voice (Lab 9). Empty = only introClip
+    public AudioClip introClip;             // at the meet checkpoint (once) - used when there is no introDialogue
     public AudioClip afterArmyClip;         // at the fight checkpoint
     public AudioClip damage25Clip;          // 25% of his health gone  (attack voice)
     public AudioClip damage50Clip;          // 50% gone                (taunt voice)
@@ -50,6 +51,13 @@ public class BossScenario : MonoBehaviour
     public string astridOnFight = "";
 
     [Header("When the boss is defeated")]
+    [Tooltip("Crossbow Hunter: he gives Erik his crossbow -> Erik switches to the crossbow sprite sheet (PlayerWeapon).")]
+    public bool giveErikCrossbow = false;
+    public NPCDialogue defeatDialogue;      // what the boss says while he lies there (dialogue box + voice, Lab 9)
+    public float fallTime = 1.2f;           // how long he takes to fall over before he starts talking
+    [Range(0.2f, 1f)] public float zoomFactor = 0.5f;   // camera zoom on the fallen boss (0.5 = twice as close)
+    public float zoomTime = 0.8f;
+    public Vector2 zoomOffset = new Vector2(0f, 0.3f);  // look a little above the middle of the boss
     public GameObject cutscene;             // switched ON after the defeat line (leave empty for now)
     public float cutsceneDelay = 1.5f;
     public UnityEvent onBossDefeated = new UnityEvent();
@@ -70,6 +78,7 @@ public class BossScenario : MonoBehaviour
 
         if (boss == null) { Debug.LogError(name + ": no boss assigned."); enabled = false; return; }
         boss.HoldForScenario();
+        boss.SetPassThrough(true);               // no collisions until he reaches his waiting position
         boss.onDamaged += OnBossDamaged;
         boss.onDied += OnBossDied;
         StartCoroutine(Run());
@@ -101,15 +110,24 @@ public class BossScenario : MonoBehaviour
             for (float t = 0f; t < 4f && boss.IsMoving; t += Time.deltaTime) yield return null;
             boss.LookAtPlayer();
 
-            ClipPlayer.PlayStoryVoice(introClip);
             if (!string.IsNullOrEmpty(astridOnMeet) && astrid != null) astrid.Say(astridOnMeet);
-            yield return new WaitForSeconds(introClip != null ? introClip.length : 1f);
+            if (introDialogue != null && introDialogue.StartDialogue())
+            {
+                // Erik is frozen while the boss talks; Enter / E skips to the next part of the voice
+                while (introDialogue.IsPlaying) yield return null;
+            }
+            else
+            {
+                ClipPlayer.PlayStoryVoice(introClip);
+                yield return new WaitForSeconds(introClip != null ? introClip.length : 1f);
+            }
         }
 
         // ---- 2. he walks away, 3. his army comes
         float waitX = waitPoint != null ? waitPoint.position.x
                     : (fightCheckpoint != null ? fightCheckpoint.position.x + waitOffset : boss.transform.position.x + 15f);
         boss.WalkTo(waitX);
+        StartCoroutine(CollideAtWaitPosition());
         CurrentStage = Stage.ArmyFight;
         yield return new WaitForSeconds(armyDelay);
         if (army != null) army.RespawnEnemy();
@@ -126,7 +144,16 @@ public class BossScenario : MonoBehaviour
         yield return new WaitForSeconds(afterArmyClip != null ? afterArmyClip.length : 0.5f);
 
         CurrentStage = Stage.Fight;
+        boss.SetPassThrough(false);
         boss.StartFight();
+    }
+
+    // the boss collides with Erik, Astrid and the others again once he has arrived at his waiting position
+    IEnumerator CollideAtWaitPosition()
+    {
+        yield return null;                                  // let the walk start
+        while (boss != null && !boss.IsDead && boss.IsMoving) yield return null;
+        if (boss != null) boss.SetPassThrough(false);
     }
 
     // ---- 5. voice lines at 25 / 50 / 75 % damage
@@ -152,11 +179,73 @@ public class BossScenario : MonoBehaviour
 
     IEnumerator Defeated()
     {
-        ClipPlayer.PlayStoryVoice(defeatClip);
-        yield return new WaitForSeconds((defeatClip != null ? defeatClip.length : 0f) + cutsceneDelay);
+        // the Crossbow Hunter gives Erik his crossbow: Erik switches to the crossbow sprite sheet right away
+        if (giveErikCrossbow)
+        {
+            var weapon = FindObjectOfType<PlayerWeapon>();
+            if (weapon != null) weapon.UnlockCrossbow();
+            else Debug.LogWarning(name + ": Give Erik Crossbow is ticked but Erik has no PlayerWeapon (run Dragon Hunt > Setup Level 5).");
+        }
+        // he falls over (Dying), then lies there and talks while his defeat line plays
+        // the camera zooms in on the fallen boss
+        var cam = Camera.main;
+        var follow = cam != null ? cam.GetComponent<CameraFollow>() : null;
+        Vector3 camStartPos = cam != null ? cam.transform.position : Vector3.zero;
+        float camStartSize = cam != null && cam.orthographic ? cam.orthographicSize : 0f;
+        if (follow != null) follow.enabled = false;
+        if (cam != null) StartCoroutine(MoveCamera(cam, FocusPoint(cam), camStartSize * zoomFactor, zoomTime));
+
+        // he falls over (Dying), then lies there and talks while his defeat dialogue runs (Lab 9 dialogue + voice)
+        yield return new WaitForSeconds(fallTime);
+        if (defeatDialogue != null && defeatDialogue.StartDialogue())
+        {
+            boss.SetTalking(true);
+            while (defeatDialogue.IsPlaying) yield return null;
+            boss.SetTalking(false);
+        }
+        else if (defeatClip != null)                             // no dialogue set: only the voice line
+        {
+            ClipPlayer.PlayStoryVoice(defeatClip);
+            boss.SetTalking(true);
+            yield return new WaitForSeconds(Mathf.Max(0f, defeatClip.length - fallTime));
+            boss.SetTalking(false);
+        }
+
+        // the camera goes back to how it was
+        if (cam != null)
+        {
+            yield return StartCoroutine(MoveCamera(cam, camStartPos, camStartSize, zoomTime));
+            if (follow != null) follow.enabled = true;
+        }
+        yield return new WaitForSeconds(cutsceneDelay);
         if (cutscene != null) cutscene.SetActive(true);
         else Debug.Log(name + ": boss defeated - the cutscene goes here (assign Cutscene or use On Boss Defeated).");
         onBossDefeated.Invoke();
+    }
+
+    // where the camera looks while the boss talks: the middle of the fallen boss
+    Vector3 FocusPoint(Camera cam)
+    {
+        Vector3 p = boss.transform.position + (Vector3)zoomOffset;
+        var c = boss.GetComponent<SpriteRenderer>();
+        if (c != null) p.y = c.bounds.center.y + zoomOffset.y;
+        return new Vector3(p.x, p.y, cam.transform.position.z);
+    }
+
+    // smooth camera move + zoom (orthographic size)
+    IEnumerator MoveCamera(Camera cam, Vector3 toPos, float toSize, float time)
+    {
+        Vector3 fromPos = cam.transform.position;
+        float fromSize = cam.orthographic ? cam.orthographicSize : 0f;
+        for (float t = 0f; t < time; t += Time.deltaTime)
+        {
+            float k = Mathf.SmoothStep(0f, 1f, t / time);
+            cam.transform.position = Vector3.Lerp(fromPos, toPos, k);
+            if (cam.orthographic) cam.orthographicSize = Mathf.Lerp(fromSize, toSize, k);
+            yield return null;
+        }
+        cam.transform.position = toPos;
+        if (cam.orthographic) cam.orthographicSize = toSize;
     }
 
     void OnDrawGizmosSelected()
