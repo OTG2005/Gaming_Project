@@ -17,6 +17,15 @@ public class RespawnManager : MonoBehaviour
     {
         if (player == null) player = FindObjectOfType<PlayerHealth>();
         if (player != null) startPosition = player.transform.position;
+
+        for (int i = 0; i < companions.Length; i++)
+        {
+            for (int j = i + 1; j < companions.Length; j++)
+            {
+                if (companions[i] != null && companions[j] != null)
+                    Physics2D.IgnoreCollision(companions[i], companions[j]);
+            }
+        }
     }
 
     public void SetCheckpoint(Transform checkpoint) { currentCheckpoint = checkpoint; }

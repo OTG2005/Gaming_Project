@@ -11,6 +11,7 @@ public class PlayerAttack : MonoBehaviour
     public LayerMask enemyLayers;
     public Vector2 offset = new Vector2(0.7f, 0.3f);
     public bool useAnimationEvent;
+    public bool IsWindingUp => swingPending;
 
     SpriteRenderer sprite;
     Animator animator;
