@@ -341,7 +341,7 @@ GameObject:
   - component: {fileID: 131159527}
   - component: {fileID: 131159526}
   m_Layer: 0
-  m_Name: Falling Beam
+  m_Name: falling beam
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -359,8 +359,8 @@ Transform:
   m_LocalScale: {x: 0.52060735, y: 0.12820514, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1115449781}
-  m_RootOrder: 1
+  m_Father: {fileID: 0}
+  m_RootOrder: 19
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &131159526
 MonoBehaviour:
@@ -504,7 +504,7 @@ GameObject:
   - component: {fileID: 140498372}
   - component: {fileID: 140498371}
   m_Layer: 4
-  m_Name: Cage (2)
+  m_Name: cage (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -619,48 +619,8 @@ Transform:
   m_LocalScale: {x: 3.9583333, y: 4.166667, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 159125949}
-  m_RootOrder: 8
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &159125948
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 159125949}
-  m_Layer: 0
-  m_Name: Enemies
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &159125949
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 159125948}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 263022599}
-  - {fileID: 239295878}
-  - {fileID: 1231804787}
-  - {fileID: 1676017383}
-  - {fileID: 499913177}
-  - {fileID: 1521033085}
-  - {fileID: 427592938}
-  - {fileID: 1859427947}
-  - {fileID: 140498374}
   m_Father: {fileID: 0}
-  m_RootOrder: 13
+  m_RootOrder: 33
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &163727033 stripped
 Transform:
@@ -780,8 +740,8 @@ Transform:
   m_LocalScale: {x: 0.5813953, y: 0.36585367, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 903300185}
-  m_RootOrder: 9
+  m_Father: {fileID: 0}
+  m_RootOrder: 15
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &239295877
 GameObject:
@@ -812,8 +772,8 @@ Transform:
   m_LocalScale: {x: 0.7417582, y: 0.76470584, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 159125949}
-  m_RootOrder: 1
+  m_Father: {fileID: 0}
+  m_RootOrder: 26
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &239295879
 SpriteRenderer:
@@ -882,7 +842,7 @@ GameObject:
   - component: {fileID: 263022600}
   - component: {fileID: 263022604}
   m_Layer: 6
-  m_Name: Trap Engineer
+  m_Name: trap engineer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -900,8 +860,8 @@ Transform:
   m_LocalScale: {x: 1.038961, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 159125949}
-  m_RootOrder: 0
+  m_Father: {fileID: 0}
+  m_RootOrder: 25
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &263022600
 MonoBehaviour:
@@ -1137,39 +1097,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!1 &310842009
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 310842010}
-  m_Layer: 0
-  m_Name: Checkpoints
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &310842010
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 310842009}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1147283559}
-  - {fileID: 1831284228}
-  m_Father: {fileID: 0}
-  m_RootOrder: 14
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &323519429
 GameObject:
   m_ObjectHideFlags: 0
@@ -1275,7 +1202,7 @@ GameObject:
   - component: {fileID: 371163172}
   - component: {fileID: 371163171}
   m_Layer: 0
-  m_Name: Falling Beam (1)
+  m_Name: falling beam (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1293,8 +1220,8 @@ Transform:
   m_LocalScale: {x: 0.52060735, y: 0.12820514, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1115449781}
-  m_RootOrder: 4
+  m_Father: {fileID: 0}
+  m_RootOrder: 22
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &371163171
 MonoBehaviour:
@@ -1444,7 +1371,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7631133377849223972, guid: c0e4eeadc2d60314286b49c1dab58156, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -4.7200003
+      value: -9.7
       objectReference: {fileID: 0}
     - target: {fileID: 7631133377849223972, guid: c0e4eeadc2d60314286b49c1dab58156, type: 3}
       propertyPath: m_LocalPosition.y
@@ -1519,7 +1446,7 @@ GameObject:
   - component: {fileID: 427592934}
   - component: {fileID: 427592939}
   m_Layer: 6
-  m_Name: Trap Engineer (2)
+  m_Name: trap engineer (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1662,8 +1589,8 @@ Transform:
   m_LocalScale: {x: 1.038961, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 159125949}
-  m_RootOrder: 6
+  m_Father: {fileID: 0}
+  m_RootOrder: 31
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!95 &427592939
 Animator:
@@ -1714,8 +1641,8 @@ Transform:
   m_LocalScale: {x: 0.7417582, y: 0.76470584, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 159125949}
-  m_RootOrder: 4
+  m_Father: {fileID: 0}
+  m_RootOrder: 29
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &499913178
 SpriteRenderer:
@@ -1843,7 +1770,7 @@ GameObject:
   - component: {fileID: 637460330}
   - component: {fileID: 637460329}
   m_Layer: 0
-  m_Name: Kill Zone
+  m_Name: kill zone
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1861,8 +1788,8 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1115449781}
-  m_RootOrder: 2
+  m_Father: {fileID: 0}
+  m_RootOrder: 20
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &637460329
 MonoBehaviour:
@@ -1915,7 +1842,7 @@ GameObject:
   - component: {fileID: 683671720}
   - component: {fileID: 683671719}
   m_Layer: 0
-  m_Name: Exit
+  m_Name: Enter Level 3
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1934,7 +1861,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 10
+  m_RootOrder: 36
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &683671719
 MonoBehaviour:
@@ -2228,7 +2155,7 @@ GameObject:
   - component: {fileID: 854820017}
   - component: {fileID: 854820016}
   m_Layer: 0
-  m_Name: Falling Beam (2)
+  m_Name: falling beam (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2365,8 +2292,8 @@ Transform:
   m_LocalScale: {x: 0.52060735, y: 0.12820514, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1115449781}
-  m_RootOrder: 6
+  m_Father: {fileID: 0}
+  m_RootOrder: 24
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &901667381
 GameObject:
@@ -2380,7 +2307,7 @@ GameObject:
   - component: {fileID: 901667384}
   - component: {fileID: 901667383}
   m_Layer: 3
-  m_Name: Cart Platform
+  m_Name: cart platform
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2398,8 +2325,8 @@ Transform:
   m_LocalScale: {x: 0.6046511, y: 0.6620209, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 903300185}
-  m_RootOrder: 8
+  m_Father: {fileID: 0}
+  m_RootOrder: 14
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!61 &901667383
 BoxCollider2D:
@@ -2489,7 +2416,7 @@ GameObject:
   m_Component:
   - component: {fileID: 903300185}
   m_Layer: 0
-  m_Name: Street
+  m_Name: street ground
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2512,15 +2439,8 @@ Transform:
   - {fileID: 137274959}
   - {fileID: 134907147}
   - {fileID: 631466869}
-  - {fileID: 1623564533}
-  - {fileID: 1953492454}
-  - {fileID: 1598741036}
-  - {fileID: 901667382}
-  - {fileID: 236537807}
-  - {fileID: 1616132505}
-  - {fileID: 1879761575}
   m_Father: {fileID: 0}
-  m_RootOrder: 11
+  m_RootOrder: 10
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &912831683 stripped
 Transform:
@@ -2630,44 +2550,6 @@ MonoBehaviour:
   maxX: 57
   minY: 0
   maxY: 0
---- !u!1 &1115449780
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1115449781}
-  m_Layer: 0
-  m_Name: Hazards
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1115449781
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1115449780}
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1666773057}
-  - {fileID: 131159525}
-  - {fileID: 637460328}
-  - {fileID: 1514233547}
-  - {fileID: 371163170}
-  - {fileID: 1156888314}
-  - {fileID: 854820020}
-  m_Father: {fileID: 0}
-  m_RootOrder: 12
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1147283558
 GameObject:
   m_ObjectHideFlags: 0
@@ -2681,7 +2563,7 @@ GameObject:
   - component: {fileID: 1147283561}
   - component: {fileID: 1147283560}
   m_Layer: 0
-  m_Name: Checkpoint
+  m_Name: checkpoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2695,12 +2577,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1147283558}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -8, y: -2.41, z: 0}
+  m_LocalPosition: {x: -7.2, y: -2.41, z: 0}
   m_LocalScale: {x: 0.33222592, y: 0.25974026, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 310842010}
-  m_RootOrder: 0
+  m_Father: {fileID: 0}
+  m_RootOrder: 34
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1147283560
 MonoBehaviour:
@@ -2811,7 +2693,7 @@ GameObject:
   - component: {fileID: 1156888312}
   - component: {fileID: 1156888311}
   m_Layer: 0
-  m_Name: Fire (2)
+  m_Name: fire (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2926,8 +2808,8 @@ Transform:
   m_LocalScale: {x: 2.6041667, y: 1.5833334, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1115449781}
-  m_RootOrder: 5
+  m_Father: {fileID: 0}
+  m_RootOrder: 23
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1216466988
 GameObject:
@@ -3070,7 +2952,7 @@ GameObject:
   - component: {fileID: 1231804785}
   - component: {fileID: 1231804784}
   m_Layer: 4
-  m_Name: Cage
+  m_Name: cage
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3185,8 +3067,8 @@ Transform:
   m_LocalScale: {x: 3.9583333, y: 4.166667, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 159125949}
-  m_RootOrder: 2
+  m_Father: {fileID: 0}
+  m_RootOrder: 27
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1258822154
 GameObject:
@@ -3575,7 +3457,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1337781155}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -6.7200003, y: -1.9, z: 0}
+  m_LocalPosition: {x: -9, y: -2.25, z: 0}
   m_LocalScale: {x: 1.0785, y: 1.0208, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3827,7 +3709,7 @@ GameObject:
   - component: {fileID: 1514233549}
   - component: {fileID: 1514233548}
   m_Layer: 0
-  m_Name: Fire (1)
+  m_Name: fire (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3845,8 +3727,8 @@ Transform:
   m_LocalScale: {x: 2.6041667, y: 1.5833334, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1115449781}
-  m_RootOrder: 3
+  m_Father: {fileID: 0}
+  m_RootOrder: 21
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1514233548
 MonoBehaviour:
@@ -3958,7 +3840,7 @@ GameObject:
   - component: {fileID: 1521033083}
   - component: {fileID: 1521033082}
   m_Layer: 4
-  m_Name: Cage (1)
+  m_Name: cage (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4073,8 +3955,8 @@ Transform:
   m_LocalScale: {x: 3.9583333, y: 4.166667, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 159125949}
-  m_RootOrder: 5
+  m_Father: {fileID: 0}
+  m_RootOrder: 30
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1544146631
 GameObject:
@@ -4261,7 +4143,7 @@ GameObject:
   - component: {fileID: 1598741038}
   - component: {fileID: 1598741037}
   m_Layer: 3
-  m_Name: Crates
+  m_Name: crates
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4279,8 +4161,8 @@ Transform:
   m_LocalScale: {x: 0.79069763, y: 0.35714287, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 903300185}
-  m_RootOrder: 7
+  m_Father: {fileID: 0}
+  m_RootOrder: 13
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!61 &1598741037
 BoxCollider2D:
@@ -4389,8 +4271,8 @@ Transform:
   m_LocalScale: {x: 3.3004649, y: 2.7594497, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 903300185}
-  m_RootOrder: 10
+  m_Father: {fileID: 0}
+  m_RootOrder: 16
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1616132506
 SpriteRenderer:
@@ -4593,8 +4475,8 @@ Transform:
   m_LocalScale: {x: 3.3004649, y: 2.7594497, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 903300185}
-  m_RootOrder: 5
+  m_Father: {fileID: 0}
+  m_RootOrder: 11
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1666773056
 GameObject:
@@ -4609,7 +4491,7 @@ GameObject:
   - component: {fileID: 1666773059}
   - component: {fileID: 1666773058}
   m_Layer: 0
-  m_Name: Fire
+  m_Name: fire
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4627,8 +4509,8 @@ Transform:
   m_LocalScale: {x: 2.6041667, y: 1.5833334, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1115449781}
-  m_RootOrder: 0
+  m_Father: {fileID: 0}
+  m_RootOrder: 18
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1666773058
 MonoBehaviour:
@@ -4742,7 +4624,7 @@ GameObject:
   - component: {fileID: 1676017384}
   - component: {fileID: 1676017388}
   m_Layer: 6
-  m_Name: Trap Engineer (1)
+  m_Name: trap engineer (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4760,8 +4642,8 @@ Transform:
   m_LocalScale: {x: 1.038961, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 159125949}
-  m_RootOrder: 3
+  m_Father: {fileID: 0}
+  m_RootOrder: 28
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1676017384
 MonoBehaviour:
@@ -5248,7 +5130,7 @@ GameObject:
   - component: {fileID: 1831284230}
   - component: {fileID: 1831284229}
   m_Layer: 0
-  m_Name: Checkpoint (1)
+  m_Name: checkpoint (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5266,8 +5148,8 @@ Transform:
   m_LocalScale: {x: 0.33222592, y: 0.25974026, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 310842010}
-  m_RootOrder: 1
+  m_Father: {fileID: 0}
+  m_RootOrder: 35
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1831284229
 MonoBehaviour:
@@ -5394,8 +5276,8 @@ Transform:
   m_LocalScale: {x: 0.7417582, y: 0.76470584, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 159125949}
-  m_RootOrder: 7
+  m_Father: {fileID: 0}
+  m_RootOrder: 32
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1859427948
 SpriteRenderer:
@@ -5461,7 +5343,7 @@ GameObject:
   - component: {fileID: 1879761577}
   - component: {fileID: 1879761576}
   m_Layer: 0
-  m_Name: Shadow Sign
+  m_Name: shadow sign
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5479,8 +5361,8 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 903300185}
-  m_RootOrder: 11
+  m_Father: {fileID: 0}
+  m_RootOrder: 17
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -5785,8 +5667,8 @@ Transform:
   m_LocalScale: {x: 0.5813953, y: 0.45296168, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 903300185}
-  m_RootOrder: 6
+  m_Father: {fileID: 0}
+  m_RootOrder: 12
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!61 &1953492455
 BoxCollider2D:
@@ -5895,7 +5777,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 688942264499868651, guid: 7b489e4b3ab559948bac3d9257c4f272, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -8.72
+      value: -7.2
       objectReference: {fileID: 0}
     - target: {fileID: 688942264499868651, guid: 7b489e4b3ab559948bac3d9257c4f272, type: 3}
       propertyPath: m_LocalPosition.y

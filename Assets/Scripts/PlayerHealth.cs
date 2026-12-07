@@ -61,7 +61,7 @@ public class PlayerHealth : MonoBehaviour
 
     public void SetMovement(bool on) { if (movement != null) movement.enabled = on; }
 
-    public void TakeDamage(int amount, Vector2 fromPosition)
+    public void TakeDamage(int amount, Vector2 fromPosition, bool knockbackPlayer = true)
     {
         if (IsDead || invincibleTimer > 0f) return;
         Health = Mathf.Max(0, Health - amount);
@@ -69,11 +69,13 @@ public class PlayerHealth : MonoBehaviour
 
         if (Health <= 0) { Die(); return; }
 
+        invincibleTimer = invincibleTime;
+        if (!knockbackPlayer) return;
+
         float dir = Mathf.Sign(transform.position.x - fromPosition.x);
         SetMovement(false);
         stunTimer = hitStunTime;
         rb.velocity = new Vector2(dir * knockback, knockback * 0.6f);
-        invincibleTimer = invincibleTime;
     }
 
     /// Instant death (for pits, spikes, falling off the level).
