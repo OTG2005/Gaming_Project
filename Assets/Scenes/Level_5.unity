@@ -4072,6 +4072,10 @@ PrefabInstance:
       propertyPath: useLevelManagerRespawn
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 688942264499868658, guid: 7b489e4b3ab559948bac3d9257c4f272, type: 3}
+      propertyPath: attackKey
+      value: 120
+      objectReference: {fileID: 0}
     - target: {fileID: 688942264499868659, guid: 7b489e4b3ab559948bac3d9257c4f272, type: 3}
       propertyPath: m_Name
       value: erik_spritesheet_v2_0

@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class PlayerAttack : MonoBehaviour
 {
-    public KeyCode attackKey = KeyCode.X;
+    public KeyCode attackKey;
     public int damage = 25;
     public float range = 0.9f;
     public float hitDelay = 0.15f;
