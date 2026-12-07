@@ -28,7 +28,7 @@ namespace DragonHunt.Level4
         public string blockSound = "axe_hit";
         public string hurtSound = "beast_hit";
         public string deathSound = "beast_defeat";
-        public string freyaLine = "He's blocking from the front, get behind him!";
+        public string freyaLine = "A Shield Bearer! Keep hitting him - three blows will break his guard.";
 
         int health;
         bool dead, busy, warned;

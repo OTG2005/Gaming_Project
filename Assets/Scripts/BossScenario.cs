@@ -39,11 +39,20 @@ public class BossScenario : MonoBehaviour
     [Header("Voice lines")]
     public NPCDialogue introDialogue;       // the intro as a dialogue box + voice (Lab 9). Empty = only introClip
     public AudioClip introClip;             // at the meet checkpoint (once) - used when there is no introDialogue
+    public NPCDialogue afterArmyDialogue;   // at the fight checkpoint, as a dialogue box + voice. Empty = only afterArmyClip
     public AudioClip afterArmyClip;         // at the fight checkpoint
     public AudioClip damage25Clip;          // 25% of his health gone  (attack voice)
     public AudioClip damage50Clip;          // 50% gone                (taunt voice)
     public AudioClip damage75Clip;          // 75% gone                (damage voice)
     public AudioClip defeatClip;            // when he is defeated
+
+    [Header("Talk spot: before the boss talks, Erik, Freya and Shadow walk here")]
+    [Tooltip("Gap between the edge of the boss's sprite and Erik (Erik stays on his own side of the boss).")]
+    public float talkGap = 1.5f;
+    [Tooltip("Freya stands this far behind Erik, Shadow twice as far.")]
+    public float companionSpacing = 1.6f;
+    public float talkWalkSpeed = 4f;
+    public float gatherTimeout = 4f;        // never wait longer than this for everyone to arrive
 
     [Header("Astrid's hints (optional)")]
     public FreyaCallout astrid;
@@ -111,16 +120,8 @@ public class BossScenario : MonoBehaviour
             boss.LookAtPlayer();
 
             if (!string.IsNullOrEmpty(astridOnMeet) && astrid != null) astrid.Say(astridOnMeet);
-            if (introDialogue != null && introDialogue.StartDialogue())
-            {
-                // Erik is frozen while the boss talks; Enter / E skips to the next part of the voice
-                while (introDialogue.IsPlaying) yield return null;
-            }
-            else
-            {
-                ClipPlayer.PlayStoryVoice(introClip);
-                yield return new WaitForSeconds(introClip != null ? introClip.length : 1f);
-            }
+            yield return StartCoroutine(GatherForTalk());
+            yield return StartCoroutine(Talk(introDialogue, introClip, 1f));
         }
 
         // ---- 2. he walks away, 3. his army comes
@@ -139,9 +140,9 @@ public class BossScenario : MonoBehaviour
 
         while (boss.IsMoving) yield return null;                   // still walking to his spot? wait
         boss.LookAtPlayer();
-        ClipPlayer.PlayStoryVoice(afterArmyClip);
+        yield return StartCoroutine(GatherForTalk());
+        yield return StartCoroutine(Talk(afterArmyDialogue, afterArmyClip, 0.5f));
         if (!string.IsNullOrEmpty(astridOnFight) && astrid != null) astrid.Say(astridOnFight);
-        yield return new WaitForSeconds(afterArmyClip != null ? afterArmyClip.length : 0.5f);
 
         CurrentStage = Stage.Fight;
         boss.SetPassThrough(false);
@@ -188,6 +189,18 @@ public class BossScenario : MonoBehaviour
         }
         // he falls over (Dying), then lies there and talks while his defeat line plays
         // the camera zooms in on the fallen boss
+        // he falls over (Dying) while Erik, Freya and Shadow step back to their talk spots,
+        // then he lies there and talks while his defeat dialogue runs (Lab 9 dialogue + voice)
+        gathered = false;
+        StartCoroutine(GatherForTalk());
+
+        // killed in the air (e.g. during a jump)? he drops to the ground first, so the camera aims at where he lands
+        float waited = 0f;
+        var bossRb = boss.GetComponent<Rigidbody2D>();
+        yield return new WaitForFixedUpdate();
+        yield return new WaitForFixedUpdate();
+        while (bossRb != null && Mathf.Abs(bossRb.velocity.y) > 0.05f && waited < 2f) { waited += Time.deltaTime; yield return null; }
+
         var cam = Camera.main;
         var follow = cam != null ? cam.GetComponent<CameraFollow>() : null;
         Vector3 camStartPos = cam != null ? cam.transform.position : Vector3.zero;
@@ -195,21 +208,11 @@ public class BossScenario : MonoBehaviour
         if (follow != null) follow.enabled = false;
         if (cam != null) StartCoroutine(MoveCamera(cam, FocusPoint(cam), camStartSize * zoomFactor, zoomTime));
 
-        // he falls over (Dying), then lies there and talks while his defeat dialogue runs (Lab 9 dialogue + voice)
-        yield return new WaitForSeconds(fallTime);
-        if (defeatDialogue != null && defeatDialogue.StartDialogue())
-        {
-            boss.SetTalking(true);
-            while (defeatDialogue.IsPlaying) yield return null;
-            boss.SetTalking(false);
-        }
-        else if (defeatClip != null)                             // no dialogue set: only the voice line
-        {
-            ClipPlayer.PlayStoryVoice(defeatClip);
-            boss.SetTalking(true);
-            yield return new WaitForSeconds(Mathf.Max(0f, defeatClip.length - fallTime));
-            boss.SetTalking(false);
-        }
+        yield return new WaitForSeconds(Mathf.Max(0f, fallTime - waited));
+        while (!gathered) yield return null;
+        boss.SetTalking(true);
+        yield return StartCoroutine(Talk(defeatDialogue, defeatClip, 0f));
+        boss.SetTalking(false);
 
         // the camera goes back to how it was
         if (cam != null)
@@ -221,6 +224,123 @@ public class BossScenario : MonoBehaviour
         if (cutscene != null) cutscene.SetActive(true);
         else Debug.Log(name + ": boss defeated - the cutscene goes here (assign Cutscene or use On Boss Defeated).");
         onBossDefeated.Invoke();
+    }
+
+    // ------------------------------------------------------------------ talk spot
+    bool gathered;
+
+    /// Erik walks to a spot beside the boss (on his own side, never on top of him), Freya and Shadow
+    /// line up behind Erik, and everyone turns to the boss. Erik stays still until the talk is over.
+    IEnumerator GatherForTalk()
+    {
+        gathered = false;
+        Vector3 bossPos = boss.transform.position;
+        bool erikHere = player != null && player.gameObject.activeInHierarchy;
+        float side = erikHere ? Mathf.Sign(player.position.x - bossPos.x) : -1f;
+        if (side == 0f) side = -1f;
+
+        float reach = BossHalfWidth() + talkGap;
+        float erikX = bossPos.x + side * reach;
+        if (!GroundAt(erikX, bossPos.y) && GroundAt(bossPos.x - side * reach, bossPos.y))
+        {
+            side = -side;                                     // the level ends on Erik's side: use the other side
+            erikX = bossPos.x + side * reach;
+        }
+        else if (erikHere)
+        {
+            float now = (player.position.x - bossPos.x) * side;   // already a good distance away? stay there
+            if (now >= reach && now <= reach + 4f) erikX = player.position.x;
+        }
+
+        var freya = FindObjectOfType<Freya_Controller>();
+        var shadow = FindObjectOfType<Shadow>();
+        if (shadow != null && shadow.team != Shadow.Team.Ally) shadow = null;
+        if (freya != null && shadow != null)                  // the allies walk through each other to reach their spots
+            foreach (var a in freya.GetComponentsInChildren<Collider2D>())
+                foreach (var b in shadow.GetComponentsInChildren<Collider2D>())
+                    Physics2D.IgnoreCollision(a, b);
+        if (freya != null) freya.GoToTalkSpot(erikX + side * companionSpacing, boss.transform);
+        if (shadow != null) shadow.GoToTalkSpot(erikX + side * companionSpacing * 2f, boss.transform);
+
+        float t = 0f;
+        if (erikHere)
+        {
+            var hp = player.GetComponent<PlayerHealth>();
+            var prb = player.GetComponent<Rigidbody2D>();
+            var psr = player.GetComponent<SpriteRenderer>();
+            if (hp != null) hp.SetMovement(false);
+            while (t < gatherTimeout && player.gameObject.activeInHierarchy)
+            {
+                float dx = erikX - player.position.x;
+                if (Mathf.Abs(dx) < 0.15f) break;
+                prb.velocity = new Vector2(Mathf.Sign(dx) * talkWalkSpeed, prb.velocity.y);
+                if (psr != null) psr.flipX = dx < 0f;
+                t += Time.deltaTime;
+                yield return null;
+            }
+            prb.velocity = new Vector2(0f, prb.velocity.y);
+            if (psr != null) psr.flipX = bossPos.x < player.position.x;   // look at the boss
+            // land first, so the dialogue doesn't freeze him in the air
+            while (t < gatherTimeout && Mathf.Abs(prb.velocity.y) > 0.05f) { t += Time.deltaTime; yield return null; }
+        }
+
+        // wait only for a companion who is still between Erik and the boss (or past the boss).
+        // Anyone coming from behind Erik just keeps walking to their spot while the boss talks -
+        // they never cross the boss, so the talk doesn't have to wait for them.
+        float erikSide = (erikX - bossPos.x) * side;
+        while (t < gatherTimeout && (InTheWay(freya != null ? freya.transform : null, freya != null && freya.AtTalkSpot, bossPos.x, side, erikSide) ||
+                                     InTheWay(shadow != null ? shadow.transform : null, shadow != null && shadow.AtTalkSpot, bossPos.x, side, erikSide)))
+        {
+            t += Time.deltaTime;
+            yield return null;
+        }
+        gathered = true;
+    }
+
+    // true while this companion is not at the spot yet and is not behind Erik (seen from the boss)
+    static bool InTheWay(Transform who, bool atSpot, float bossX, float side, float erikSide)
+    {
+        if (who == null || atSpot) return false;
+        return (who.position.x - bossX) * side < erikSide + 0.5f;
+    }
+
+    /// The boss talks: the dialogue box + voice, or only the voice clip. Then everyone is free again.
+    IEnumerator Talk(NPCDialogue dialogue, AudioClip clip, float minWait)
+    {
+        if (dialogue != null && dialogue.StartDialogue())
+        {
+            // Erik is frozen while the boss talks; Enter / E skips to the next part of the voice
+            while (dialogue.IsPlaying) yield return null;
+        }
+        else
+        {
+            ClipPlayer.PlayStoryVoice(clip);
+            yield return new WaitForSeconds(clip != null ? Mathf.Max(minWait, clip.length) : minWait);
+        }
+
+        var freya = FindObjectOfType<Freya_Controller>();
+        var shadow = FindObjectOfType<Shadow>();
+        if (freya != null) freya.ReleaseTalkSpot();
+        if (shadow != null) shadow.ReleaseTalkSpot();
+        if (player != null)
+        {
+            var hp = player.GetComponent<PlayerHealth>();
+            if (hp != null && !hp.IsDead) hp.SetMovement(true);
+        }
+    }
+
+    float BossHalfWidth()
+    {
+        var s = boss.GetComponent<SpriteRenderer>();
+        var c = boss.GetComponent<Collider2D>();
+        float w = c != null ? c.bounds.extents.x : 0.5f;
+        if (s != null) w = Mathf.Max(w, s.bounds.extents.x * 0.8f);   // the lying-down frame is wider
+        return w;
+    }
+
+    static bool GroundAt(float x, float y)
+    {
+        return Physics2D.Raycast(new Vector2(x, y + 3f), Vector2.down, 10f, LayerMask.GetMask("Ground"));
     }
 
     // where the camera looks while the boss talks: the middle of the fallen boss

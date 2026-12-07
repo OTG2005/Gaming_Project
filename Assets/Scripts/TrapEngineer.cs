@@ -14,7 +14,7 @@ public class TrapEngineer : MonoBehaviour, IDamageable
     public float netTime = 25f;
     public bool spriteFacesRight = true;
     public FreyaCallout freya;
-    public string throwSound = "sfx_trap_throw";
+    public string throwSound = "axe_swing";
     public string defeatSound = "beast_defeat";
 
     PlayerHealth player;

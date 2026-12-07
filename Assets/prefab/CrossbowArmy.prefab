@@ -204,7 +204,7 @@ MonoBehaviour:
   damage: 10
   damageOnTouch: 0
   sr: {fileID: 0}
-  maxHealth: 25
+  maxHealth: 50
   spriteFacesRight: 1
   groundLayer:
     serializedVersion: 2

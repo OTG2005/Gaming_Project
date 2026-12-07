@@ -6,7 +6,7 @@ public class SpikedRing : MonoBehaviour, IDamageable
     public float spinSpeed = 720f;
     public float lifetime = 4f;
     public LayerMask groundLayer;
-    public string hitSound = "sfx_trap_snap";
+    public string hitSound = "player_hurt";
 
     Rigidbody2D body;
     Collider2D ringCollider;

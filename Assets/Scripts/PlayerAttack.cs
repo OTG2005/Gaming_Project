@@ -98,8 +98,12 @@ public class PlayerAttack : MonoBehaviour
         var shields = new HashSet<ShieldFighter>();
         var barricades = new HashSet<BreakableBarricade>();
         var cages = new HashSet<VillageDragonCage>();
+        var rareCages = new HashSet<RareDragonCage>();
         foreach (Collider2D collider in Physics2D.OverlapCircleAll(HitPoint(facing), range))
         {
+            var rareCage = collider.GetComponentInParent<RareDragonCage>();
+            if (rareCage != null && rareCages.Add(rareCage)) rareCage.OnAxeHit();
+
             var shield = collider.GetComponentInParent<ShieldFighter>();
             if (shield != null && shields.Add(shield)) shield.Hit(transform.position);
 

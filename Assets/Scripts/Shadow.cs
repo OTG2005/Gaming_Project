@@ -122,6 +122,7 @@ public class Shadow : MonoBehaviour, IDamageable
         switch (state)
         {
             case State.Move:
+                if (talkHold) { target = null; break; }          // a boss is talking: no fighting
                 target = FindTarget();
                 if (team == Team.Ally && target == null && erik.gameObject.activeInHierarchy &&
                     Vector2.Distance(transform.position, erik.position) > teleportDistance)
@@ -170,6 +171,7 @@ public class Shadow : MonoBehaviour, IDamageable
         if (IsDead || erik == null) return;
         if (state == State.Pouncing || state == State.Hurt) return;          // keep the jump / knockback speed
         if (state != State.Move) { StopX(); return; }                        // stands still while breathing
+        if (talkHold) { MoveToTalkSpot(); return; }
 
         float goalX, speed = runSpeed;
         if (target != null)
@@ -191,11 +193,57 @@ public class Shadow : MonoBehaviour, IDamageable
         float move = Mathf.Sign(dx);
         rb.velocity = new Vector2(move * speed, rb.velocity.y);
         if (target == null) Face(move);
+        Unstick(move);
 
         // jump up to ledges / over walls
         if (IsGrounded() && rb.velocity.y <= 0.1f && (WallAhead(move) ||
             (team == Team.Ally && target == null && erik.position.y - transform.position.y > 1.5f && Mathf.Abs(erik.position.x - transform.position.x) < 4f)))
             rb.velocity = new Vector2(rb.velocity.x, jumpSpeed);
+    }
+
+    // ------------------------------------------------------------------ talk spot (BossScenario)
+    bool talkHold; float talkX; Transform talkLook;
+
+    /// A boss is about to talk: walk to x and stand there facing lookAt (no fighting) until ReleaseTalkSpot().
+    public void GoToTalkSpot(float x, Transform lookAt) { talkHold = true; talkX = x; talkLook = lookAt; target = null; }
+    public void ReleaseTalkSpot() { talkHold = false; }
+    public bool AtTalkSpot { get { return !talkHold || IsDead || Mathf.Abs(transform.position.x - talkX) < 0.35f; } }
+
+    void MoveToTalkSpot()
+    {
+        float dx = talkX - transform.position.x;
+        if (Mathf.Abs(dx) > teleportDistance)               // far away: appear at the spot
+        {
+            transform.position = new Vector3(talkX, transform.position.y + 0.3f, transform.position.z);
+            rb.velocity = Vector2.zero;
+            return;
+        }
+        if (Mathf.Abs(dx) < 0.3f)
+        {
+            StopX();
+            if (talkLook != null) Face(talkLook.position.x - transform.position.x);
+            return;
+        }
+        float move = Mathf.Sign(dx);
+        rb.velocity = new Vector2(move * (Mathf.Abs(dx) > 3f ? catchUpSpeed : runSpeed), rb.velocity.y);
+        Face(move);
+        if (IsGrounded() && rb.velocity.y <= 0.1f && WallAhead(move)) rb.velocity = new Vector2(rb.velocity.x, jumpSpeed);
+        Unstick(move);
+    }
+
+    // Shadow's box collider can catch on the seam where two ground tiles meet (Level 5 at x = 10):
+    // he runs but doesn't move. Then lift him a hair over the edge (a few tries, then give up until he moves again).
+    float stuckTime, lastX; int unstickTries;
+    void Unstick(float move)
+    {
+        bool stuck = IsGrounded() && Mathf.Abs(rb.position.x - lastX) < 0.002f;
+        lastX = rb.position.x;
+        if (!stuck) { stuckTime = 0f; unstickTries = 0; return; }
+        stuckTime += Time.fixedDeltaTime;
+        if (stuckTime < 0.12f || unstickTries >= 3) return;
+        stuckTime = 0f;
+        unstickTries++;
+        rb.position += new Vector2(move * 0.05f, 0.1f);
     }
 
     // ------------------------------------------------------------------ choosing an ability

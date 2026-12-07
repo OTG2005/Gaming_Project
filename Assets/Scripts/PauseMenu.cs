@@ -12,7 +12,7 @@ public class PauseMenu : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (Input.GetKeyDown(KeyCode.Escape) && !VideoCutscene.IsPlaying)   // Escape skips a cutscene instead
         {
             if (IsPaused) Resume(); else Pause();
         }

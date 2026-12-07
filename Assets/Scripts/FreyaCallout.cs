@@ -13,12 +13,15 @@ public class FreyaCallout : MonoBehaviour
 
     void Start() { if (bubble != null) bubble.SetActive(false); }
 
-    public void Say(string line)
+    public void Say(string line) { Say(line, showTime); }
+
+    /// Same, but the bubble stays for the given number of seconds (for longer lines).
+    public void Say(string line, float seconds)
     {
         if (bubble == null) return;
         if (text != null) text.text = line;
         bubble.SetActive(true);
-        timer = showTime;
+        timer = seconds;
         if (voice != null) voice.Play();
     }
 

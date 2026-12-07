@@ -145,6 +145,7 @@ public class Dialogue : MonoBehaviour
         {
             //this section gets executed when all sentences have been displayed
             voice.Stop(); //cuts whatever is left of the recording
+            voice.clip = null; //forget it, so the next conversation starts clean
             textDisplay.text = ""; //clear the displayed text
             dialogueBox.SetActive(false); //disable the dialogue box
             this.dialogueSentences = null; //clear the sentences array
@@ -203,9 +204,17 @@ public class Dialogue : MonoBehaviour
     {
         if (!HasVoice) return;
         float t = Mathf.Clamp(startTimes[i], 0f, Mathf.Max(0f, voiceClip.length - 0.05f));
-        if (voice.clip != voiceClip) voice.clip = voiceClip;
+        if (voice.clip != voiceClip)
+        {
+            // a new recording: the AudioSource still remembers the last seek of the previous one
+            // (e.g. 18.75 s of the 23 s intro). Play() would try to start the new, shorter clip there
+            // -> "An invalid seek position was passed to this function". Start it from 0 instead.
+            voice.Stop();
+            voice.clip = voiceClip;
+            voice.timeSamples = 0;
+        }
         voice.volume = SoundManager.I != null ? SoundManager.I.sfxVolume : 1f;
+        voice.time = t; //seeks to that moment of the recording (before Play, so it starts right there)
         if (!voice.isPlaying) voice.Play();
-        voice.time = t; //seeks to that moment of the recording
     }
 }

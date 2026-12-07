@@ -7,9 +7,9 @@ public class DragonCage : MonoBehaviour, IDamageable
     public Transform dragon;
     public FreyaCallout freya;
     public string hitSound = "axe_hit";
-    public string breakSound = "sfx_cage_break";
-    public string freedSound = "sfx_baby_dragon_chirp";
-    public string nettedSound = "sfx_baby_dragon_distress";
+    public string breakSound = "dummy_hit_wood";
+    public string freedSound = "checkpoint_light";
+    public string nettedSound = "beast_growl";
 
     public bool IsFreed { get; private set; }
     public bool IsNetted { get; private set; }
