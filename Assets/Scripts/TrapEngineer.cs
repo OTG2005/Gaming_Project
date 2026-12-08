@@ -164,7 +164,7 @@ public class TrapEngineer : MonoBehaviour, IDamageable
     void OnCollisionStay2D(Collision2D collision)
     {
         PlayerHealth otherPlayer = collision.collider.GetComponentInParent<PlayerHealth>();
-        if (health > 0 && !talking && otherPlayer != null) otherPlayer.TakeDamage(contactDamage, transform.position);
+        if (health > 0 && !talking && otherPlayer != null) otherPlayer.TakeDamage(contactDamage, transform.position, false);
     }
 
     // Takes damage, flashes red, and is destroyed at 0 health
