@@ -52,6 +52,8 @@ namespace DragonHunt.Level4
         private float facing = 1f;
 
         private Rigidbody2D rb;
+        private Collider2D body;
+        private Collider2D playerBody;
         private SpriteRenderer sr;
         private Animator anim;
         private PlayerHealth player;
@@ -59,6 +61,7 @@ namespace DragonHunt.Level4
         void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
+            body = GetComponent<Collider2D>();
             sr = GetComponentInChildren<SpriteRenderer>();
             anim = GetComponentInChildren<Animator>();
 
@@ -92,7 +95,10 @@ namespace DragonHunt.Level4
                 return;
 
             if (player == null)
+            {
                 player = FindObjectOfType<PlayerHealth>();
+                playerBody = player != null ? player.GetComponent<Collider2D>() : null;
+            }
 
             if (player == null)
             {
@@ -136,8 +142,9 @@ namespace DragonHunt.Level4
 
             turnTimer = 0f;
 
-            // Chase Erik.
-            if (distance > attackRange * 0.9f)
+            // Chase Erik. His big shield collider stops him before his centre
+            // gets close, so he also attacks once his body touches Erik's.
+            if (distance > attackRange * 0.9f && EdgeGap() > 0.15f)
             {
                 rb.velocity = new Vector2(
                     facing * walkSpeed,
@@ -154,6 +161,18 @@ namespace DragonHunt.Level4
                 if (Time.time >= nextAttack && dy < 1.5f)
                     StartCoroutine(Attack());
             }
+        }
+
+        // Horizontal space between his collider and Erik's (0 or less = touching).
+        float EdgeGap()
+        {
+            if (body == null || playerBody == null || !body.enabled || !playerBody.enabled)
+                return float.MaxValue;
+
+            Bounds a = body.bounds;
+            Bounds b = playerBody.bounds;
+
+            return Mathf.Max(a.min.x - b.max.x, b.min.x - a.max.x);
         }
 
         void Stop()
@@ -190,7 +209,8 @@ namespace DragonHunt.Level4
                 float dy = Mathf.Abs(player.transform.position.y - transform.position.y);
 
                 bool playerInFront = Mathf.Sign(dx) == facing;
-                bool playerInRange = Mathf.Abs(dx) <= attackRange + 0.5f;
+                bool playerInRange = Mathf.Abs(dx) <= attackRange + 0.5f
+                                     || EdgeGap() <= 0.6f;
 
                 if (playerInFront && playerInRange && dy < 1.5f)
                 {
@@ -218,6 +238,10 @@ namespace DragonHunt.Level4
         {
             if (dead)
                 return;
+
+            // Being hit always wakes him up.
+            if (waitingForBarricade)
+                ReleaseFromBarricade();
 
             // Prevent one axe swing from registering multiple hits.
             if (Time.time - lastHitTime < 0.2f)

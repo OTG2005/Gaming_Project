@@ -9,7 +9,7 @@ namespace DragonHunt.Common
         public int heal = 20;
         public static int Collected;           // HUD can read this
         public TMPro.TMP_Text hudText;         // optional TextMeshPro text "SILVER RUNE 0/1"
-        public string sound = "rune_pickup";
+        public string sound = "silver_rune_pickup";
         Vector3 home;
 
         void Awake() { home = transform.position; Collected = 0; }

@@ -20,7 +20,7 @@ public class RareDragonCage : MonoBehaviour
     public float hintRange = 7f;               // Freya speaks when Erik is this close
     public float hintShowTime = 3.5f;
     public string hintLine = "The rare dragon! Use your axe, Erik - break the cage and free it!";
-    public string switchLine = "Switch to your axe with Q - only the axe can break that cage!";
+    public string switchLine = "Press 1 to switch to your axe - only the axe can break that cage!";
     public string freedLine = "You freed it! Fly, little one!";
     public string freedVoice = "freya_dragon_freed";
 

@@ -1,8 +1,8 @@
 using UnityEngine;
 using TMPro;
 
-/// Freya warns Erik (e.g. about the Shield Bearer). The line is shown in the dialogue box at the
-/// bottom of the screen (DialogueBox), like every other line in the game. The old panel stays hidden.
+/// Freya warns Erik (e.g. about the Shield Bearer). The line appears above Freya's head, like all her
+/// other hints (FreyaSays / FreyaCallout). The old panel stays hidden.
 public class FreyaWarningDialogue : MonoBehaviour
 {
     public GameObject dialoguePanel;       // old panel - no longer shown
@@ -22,6 +22,6 @@ public class FreyaWarningDialogue : MonoBehaviour
 
     public void ShowWarning()
     {
-        DialogueBox.Say("Freya", warningMessage, Mathf.Max(displayDuration, FreyaCallout.ReadTime(warningMessage)));
+        FreyaSays.Line(warningMessage, displayDuration);
     }
 }

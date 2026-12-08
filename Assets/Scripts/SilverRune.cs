@@ -1,13 +1,16 @@
 using UnityEngine;
 
-/// <summary>Hidden pickup: heals Erik and counts as found. Needs a Collider2D (Is Trigger).</summary>
+/// <summary>Hidden pickup: heals Erik and counts as found. Needs a Collider2D (Is Trigger).
+/// Plays the "silver_rune_pickup" sound (Assets/Resources/Audio) through the SoundManager.</summary>
 [RequireComponent(typeof(Collider2D))]
 public class SilverRune : MonoBehaviour
 {
     public int healAmount = 20;
     public float bobHeight = 0.15f;
     public float bobSpeed = 2f;
-    public AudioSource pickupSound;        // put the AudioSource on another object (this one gets turned off)
+    [Tooltip("Sound file name in Assets/Resources/Audio, played when Erik picks the rune up")]
+    public string pickupSoundName = "silver_rune_pickup";
+    public AudioSource pickupSound;        // optional: plays this instead (put it on another object - this one gets turned off)
 
     public static int foundThisLevel;      // read this for the end-of-level score
     Vector3 start;
@@ -27,6 +30,7 @@ public class SilverRune : MonoBehaviour
         hp.Heal(healAmount);
         foundThisLevel++;
         if (pickupSound != null) pickupSound.Play();
+        else if (!string.IsNullOrEmpty(pickupSoundName)) SoundManager.Play(pickupSoundName);
         gameObject.SetActive(false);
     }
 }

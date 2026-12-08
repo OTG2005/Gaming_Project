@@ -509,7 +509,7 @@ MonoBehaviour:
   minX: 0
   maxX: 80.04
   minY: 0
-  maxY: 100
+  maxY: 0
 --- !u!1 &253391015
 GameObject:
   m_ObjectHideFlags: 0
@@ -922,6 +922,14 @@ PrefabInstance:
   m_Modification:
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: -8066511586557648942, guid: f5ba07273c123294a8838ac29e707fbc, type: 3}
+      propertyPath: runSpeed
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -8066511586557648942, guid: f5ba07273c123294a8838ac29e707fbc, type: 3}
+      propertyPath: followDistance
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 8408018542048524907, guid: f5ba07273c123294a8838ac29e707fbc, type: 3}
       propertyPath: m_Name
       value: freya_spritesheet_0

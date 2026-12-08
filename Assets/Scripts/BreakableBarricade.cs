@@ -164,6 +164,16 @@ namespace DragonHunt.Level4
             if (revealSr != null)
                 DH.SetAlpha(revealSr, 1f);
 
+            // Let the Shield Bearer start fighting now that he is visible.
+            if (revealOnBreak != null)
+            {
+                ShieldFighter fighter =
+                    revealOnBreak.GetComponentInChildren<ShieldFighter>();
+
+                if (fighter != null)
+                    fighter.ReleaseFromBarricade();
+            }
+
             // Remove the broken barricade.
             gameObject.SetActive(false);
         }

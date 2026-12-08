@@ -22,7 +22,9 @@ public class PlayerWeapon : MonoBehaviour
     public KeyCode switchKey = KeyCode.Q;
     public KeyCode axeKey = KeyCode.Alpha1;
     public KeyCode crossbowKey = KeyCode.Alpha2;
-    public string pickupLine = "Take his crossbow, Erik!";           // Astrid says it (optional)
+    [TextArea] public string pickupLine = "You've got his crossbow, Erik! Press 1 for your axe and 2 for the crossbow.";   // Freya says it once the talking is over
+    public string pickupVoice = "";                                  // optional: Freya's recorded line (file name in Resources/Audio)
+    public float pickupLineTime = 5f;
 
     public bool HasCrossbow { get; private set; }        // Erik owns the crossbow
     public bool CrossbowEquipped { get; private set; }   // he holds it right now
@@ -57,10 +59,19 @@ public class PlayerWeapon : MonoBehaviour
     }
 
     /// Erik takes the crossbow (the Crossbow Hunter gives it to him) and holds it.
-    public void UnlockCrossbow()
+    public void UnlockCrossbow() { UnlockCrossbow(true); }
+
+    /// announce = false: Erik takes it quietly; call AnnounceCrossbow() later (BossScenario does it after the boss's last words).
+    public void UnlockCrossbow(bool announce)
     {
         HasCrossbow = true;
-        Equip(true, true);
+        Equip(true, announce);
+    }
+
+    /// Freya tells Erik he has the crossbow and how to switch weapons (waits until nobody is talking).
+    public void AnnounceCrossbow()
+    {
+        if (HasCrossbow && !string.IsNullOrEmpty(pickupLine)) StartCoroutine(SayPickupLine());
     }
 
     void Update()
@@ -92,10 +103,23 @@ public class PlayerWeapon : MonoBehaviour
             live.ApplyOverrides(pairs);
         }
 
-        if (announce && crossbow)
-        {
-            var astrid = FindObjectOfType<FreyaCallout>();
-            if (astrid != null && !string.IsNullOrEmpty(pickupLine)) astrid.Say(pickupLine);
-        }
+        if (announce && crossbow) AnnounceCrossbow();
+    }
+
+    // Freya tells Erik about the crossbow and the 1 / 2 keys once the boss has finished talking
+    System.Collections.IEnumerator SayPickupLine()
+    {
+        yield return new WaitForSeconds(0.5f);
+        while (SomeoneTalking()) yield return null;
+        yield return new WaitForSeconds(0.6f);
+        FreyaSays.Line(pickupLine, pickupLineTime);
+        if (!string.IsNullOrEmpty(pickupVoice)) SoundManager.Play(pickupVoice);
+    }
+
+    static bool SomeoneTalking()
+    {
+        if (DialogueManager.IsTalking) return true;
+        foreach (var d in FindObjectsOfType<Dialogue>()) if (d.IsTalking) return true;
+        return false;
     }
 }

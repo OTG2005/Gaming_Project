@@ -29,7 +29,7 @@ namespace DragonHunt.Common
             if (!string.IsNullOrEmpty(name)) SoundManager.Play(name, volume);
         }
 
-        /// Makes Freya say a line (shown in the dialogue box at the bottom of the screen).
+        /// Makes Freya say a line (text above her head) and plays her voice clip, if one is given.
         public static void FreyaSay(string line, string voiceSound = "")
         {
             FreyaSays.Line(line);

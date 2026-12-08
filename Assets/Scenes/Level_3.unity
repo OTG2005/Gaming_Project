@@ -521,6 +521,7 @@ MonoBehaviour:
   damage: 15
   maxHealth: 75
   noticeRange: 12
+  attackSound: dagger_slash
   sr: {fileID: 429757693}
   player: {fileID: 735623894}
   waitForPlayer: 1
@@ -860,7 +861,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 618386875}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.46, y: 3.46, z: -10}
+  m_LocalPosition: {x: 4.6, y: 3.46, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -881,7 +882,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Target: {fileID: 735623894}
   CameraSpeed: 5
-  minX: 0.44
+  minX: 4.6
   maxX: 100
   minY: 3.4
   maxY: 4
@@ -1235,7 +1236,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 22
+  m_RootOrder: 23
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!61 &736882722
 BoxCollider2D:
@@ -1353,7 +1354,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 27
+  m_RootOrder: 28
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &792612341
 GameObject:
@@ -1428,7 +1429,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 28
+  m_RootOrder: 29
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &792612351
 GameObject:
@@ -1500,7 +1501,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 29
+  m_RootOrder: 31
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &846170837
 GameObject:
@@ -1684,12 +1685,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 846185838}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 53, y: 0, z: 0}
+  m_LocalPosition: {x: 67.68, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 21
+  m_RootOrder: 22
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &887986477
 PrefabInstance:
@@ -1803,7 +1804,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 25
+  m_RootOrder: 26
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &900000003
 MonoBehaviour:
@@ -1940,7 +1941,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 24
+  m_RootOrder: 25
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &963377583
 GameObject:
@@ -1999,6 +2000,7 @@ MonoBehaviour:
   damage: 15
   maxHealth: 75
   noticeRange: 12
+  attackSound: dagger_slash
   sr: {fileID: 963377588}
   player: {fileID: 735623894}
   waitForPlayer: 0
@@ -2352,13 +2354,13 @@ PrefabInstance:
   m_Modification:
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 9105805897138517762, guid: 91221ceb0da3e43f38f33b1f20f2a1be, type: 3}
-      propertyPath: maxHealth
-      value: 75
-      objectReference: {fileID: 0}
     - target: {fileID: 9105805897138517761, guid: 91221ceb0da3e43f38f33b1f20f2a1be, type: 3}
       propertyPath: m_BodyType
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9105805897138517762, guid: 91221ceb0da3e43f38f33b1f20f2a1be, type: 3}
+      propertyPath: maxHealth
+      value: 75
       objectReference: {fileID: 0}
     - target: {fileID: 9105805897138517762, guid: 91221ceb0da3e43f38f33b1f20f2a1be, type: 3}
       propertyPath: waitForPlayer
@@ -2835,6 +2837,7 @@ MonoBehaviour:
   damage: 15
   maxHealth: 75
   noticeRange: 12
+  attackSound: dagger_slash
   sr: {fileID: 1947311225}
   player: {fileID: 735623894}
   waitForPlayer: 1
@@ -3042,7 +3045,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 26
+  m_RootOrder: 27
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!50 &1984609993
 Rigidbody2D:
@@ -3316,7 +3319,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 23
+  m_RootOrder: 24
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!61 &2145607604
 BoxCollider2D:
@@ -3352,13 +3355,13 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 8491950017927015840, guid: 939d1c5f34aae40babc6f15c9f57e570, type: 3}
-      propertyPath: maxHealth
-      value: 75
-      objectReference: {fileID: 0}
-    - target: {fileID: 8491950017927015840, guid: 939d1c5f34aae40babc6f15c9f57e570, type: 3}
       propertyPath: player
       value: 
       objectReference: {fileID: 735623894}
+    - target: {fileID: 8491950017927015840, guid: 939d1c5f34aae40babc6f15c9f57e570, type: 3}
+      propertyPath: maxHealth
+      value: 75
+      objectReference: {fileID: 0}
     - target: {fileID: 8491950017927015844, guid: 939d1c5f34aae40babc6f15c9f57e570, type: 3}
       propertyPath: m_Size.x
       value: 0.9899969

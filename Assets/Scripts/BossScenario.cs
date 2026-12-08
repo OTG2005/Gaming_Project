@@ -181,10 +181,12 @@ public class BossScenario : MonoBehaviour
     IEnumerator Defeated()
     {
         // the Crossbow Hunter gives Erik his crossbow: Erik switches to the crossbow sprite sheet right away
+        // (Freya explains the 1 / 2 keys after the defeat talk, see below)
+        PlayerWeapon weapon = null;
         if (giveErikCrossbow)
         {
-            var weapon = FindObjectOfType<PlayerWeapon>();
-            if (weapon != null) weapon.UnlockCrossbow();
+            weapon = FindObjectOfType<PlayerWeapon>();
+            if (weapon != null) weapon.UnlockCrossbow(false);
             else Debug.LogWarning(name + ": Give Erik Crossbow is ticked but Erik has no PlayerWeapon (run Dragon Hunt > Setup Level 5).");
         }
         // the camera zooms in on the fallen boss.
@@ -221,6 +223,7 @@ public class BossScenario : MonoBehaviour
             yield return StartCoroutine(MoveCamera(cam, camStartPos, camStartSize, zoomTime));
             if (follow != null) follow.enabled = true;
         }
+        if (weapon != null) weapon.AnnounceCrossbow();
         yield return new WaitForSeconds(cutsceneDelay);
         if (cutscene != null) cutscene.SetActive(true);
         else Debug.Log(name + ": boss defeated - the cutscene goes here (assign Cutscene or use On Boss Defeated).");
