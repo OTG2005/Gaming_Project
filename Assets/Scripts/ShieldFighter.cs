@@ -5,94 +5,129 @@ using DragonHunt.Common;
 
 namespace DragonHunt.Level4
 {
-    /// Shield Bearer: walks at Erik and attacks when close.
-    /// Takes damage from any direction and dies after 3 hits.
     public class ShieldFighter : MonoBehaviour
     {
-        public int maxHealth = 3;
-        public float detectRange = 8f;
-        public float walkSpeed = 1.3f;
-        public float attackRange = 1.5f;
-        public float windUp = 0.5f;
-        public float attackCooldown = 1.6f;
+        [Header("Health")]
+        public int maxHealth = 5;
+
+        [Header("Movement")]
+        public float detectRange = 15f;
+        public float walkSpeed = 2.5f;
+        public float turnDelay = 0.35f;
+
+        [Header("Attack")]
+        public float attackRange = 1.6f;
+        public float windUp = 0.4f;
+        public float attackCooldown = 1.3f;
         public int attackDamage = 15;
-        public float turnDelay = 1f;
-        
+        public float attackRecovery = 0.3f;
 
-        // Changed: Erik can now damage him from any direction.
-        public bool blockFromFront = false;
-
+        [Header("Defense")]
+        public bool blockFromFront = true;
+        [Range(0f, 1f)]
+        public float blockChance = 0.4f;
+        public float blockCooldown = 1.2f;
         public float blockPush = 6f;
+
+        [Header("Facing")]
         public bool spriteFacesRight = true;
 
-        public string blockSound = "axe_hit";
+        [Header("Sounds")]
         public string hurtSound = "beast_hit";
         public string deathSound = "beast_defeat";
-        public string freyaLine = "He's blocking from the front, get behind him!";
+        public string blockSound = "axe_hit";
 
-        int health;
-        bool dead, busy, warned;
+        [Header("Barricade")]
+        public bool waitingForBarricade = true;
 
-        float turnTimer, nextAttack, lastHitTime = -10f;
-        float facing = 1f;
+        private int health;
+        private bool dead;
+        private bool busy;
+        private bool warned;
 
-        Rigidbody2D rb;
-        SpriteRenderer sr;
-        Animator anim;
-        PlayerHealth player;
+        private float turnTimer;
+        private float nextAttack;
+        private float nextBlock;
+        private float lastHitTime = -10f;
+        private float facing = 1f;
+
+        private Rigidbody2D rb;
+        private SpriteRenderer sr;
+        private Animator anim;
+        private PlayerHealth player;
 
         void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
             sr = GetComponentInChildren<SpriteRenderer>();
-            anim = GetComponent<Animator>();
+            anim = GetComponentInChildren<Animator>();
 
             health = maxHealth;
+            facing = spriteFacesRight ? 1f : -1f;
 
+            if (rb != null)
+                rb.freezeRotation = true;
+            else
+                Debug.LogError("ShieldFighter needs a Rigidbody2D!", this);
+
+            // Keep the Shield Bearer invisible until released.
             if (sr != null)
-                facing = spriteFacesRight
-                    ? (sr.flipX ? -1f : 1f)
-                    : (sr.flipX ? 1f : -1f);
-
-            if (rb == null)
-                Debug.LogError("ShieldFighter on '" + name +
-                    "': needs a Rigidbody2D", this);
+                DH.SetAlpha(sr, 0f);
         }
 
         void FixedUpdate()
         {
-            if (dead || busy || rb == null) return;
+            if (dead || rb == null)
+                return;
+
+            // Do absolutely nothing until the barricade is destroyed.
+            if (waitingForBarricade)
+            {
+                Stop();
+                SetFloat("Speed", 0f);
+                return;
+            }
+
+            if (busy)
+                return;
 
             if (player == null)
                 player = FindObjectOfType<PlayerHealth>();
 
-            if (player == null) return;
-
-            float dx = player.transform.position.x -
-                       transform.position.x;
-
-            if (Mathf.Abs(dx) > detectRange)
+            if (player == null)
             {
                 Stop();
                 return;
             }
 
-            if (!warned && !string.IsNullOrEmpty(freyaLine))
-            {
-                warned = true;
-                DH.FreyaSay(freyaLine);
-            }
+            float dx = player.transform.position.x - transform.position.x;
+            float dy = Mathf.Abs(player.transform.position.y - transform.position.y);
+            float distance = Mathf.Abs(dx);
 
-            float dir = Mathf.Sign(dx);
-
-            if (dir != facing)
+            if (distance > detectRange)
             {
                 Stop();
+                SetFloat("Speed", 0f);
+                return;
+            }
+
+            if (!warned)
+            {
+                warned = true;
+                Debug.Log("Shield Bearer detected Erik!");
+            }
+
+            // Turn towards Erik.
+            if (Mathf.Sign(dx) != facing && distance > 0.1f)
+            {
+                Stop();
+                SetFloat("Speed", 0f);
+
                 turnTimer += Time.fixedDeltaTime;
 
                 if (turnTimer >= turnDelay)
                 {
-                    Face(dir);
+                    Face(dx);
                     turnTimer = 0f;
                 }
 
@@ -101,39 +136,41 @@ namespace DragonHunt.Level4
 
             turnTimer = 0f;
 
-            if (Mathf.Abs(dx) > attackRange * 0.9f)
+            // Chase Erik.
+            if (distance > attackRange * 0.9f)
             {
                 rb.velocity = new Vector2(
                     facing * walkSpeed,
                     rb.velocity.y
                 );
 
-                SetFloat("Speed", walkSpeed);
-            }
-            else if (Time.time >= nextAttack)
-            {
-                StartCoroutine(Attack());
+                SetFloat("Speed", Mathf.Abs(rb.velocity.x));
             }
             else
             {
                 Stop();
+                SetFloat("Speed", 0f);
+
+                if (Time.time >= nextAttack && dy < 1.5f)
+                    StartCoroutine(Attack());
             }
         }
 
         void Stop()
         {
-            rb.velocity = new Vector2(0f, rb.velocity.y);
-            SetFloat("Speed", 0f);
+            if (rb != null)
+                rb.velocity = new Vector2(0f, rb.velocity.y);
         }
 
-        void Face(float dir)
+        void Face(float dx)
         {
-            facing = dir;
+            if (Mathf.Abs(dx) < 0.01f)
+                return;
+
+            facing = Mathf.Sign(dx);
 
             if (sr != null)
-                sr.flipX = spriteFacesRight
-                    ? dir < 0f
-                    : dir > 0f;
+                sr.flipX = (facing < 0f) == spriteFacesRight;
         }
 
         IEnumerator Attack()
@@ -142,65 +179,74 @@ namespace DragonHunt.Level4
             nextAttack = Time.time + attackCooldown;
 
             Stop();
+
             SetTrigger("Attack");
 
             yield return new WaitForSeconds(windUp);
 
             if (!dead && player != null)
             {
-                Vector2 d = player.transform.position -
-                            transform.position;
+                float dx = player.transform.position.x - transform.position.x;
+                float dy = Mathf.Abs(player.transform.position.y - transform.position.y);
 
-                bool inFront = Mathf.Sign(d.x) == facing;
+                bool playerInFront = Mathf.Sign(dx) == facing;
+                bool playerInRange = Mathf.Abs(dx) <= attackRange + 0.5f;
 
-                if (inFront &&
-                    Mathf.Abs(d.x) <= attackRange + 0.4f &&
-                    Mathf.Abs(d.y) < 1.5f)
+                if (playerInFront && playerInRange && dy < 1.5f)
                 {
-                    player.TakeDamage(
-                        attackDamage,
-                        transform.position
-                    );
+                    player.TakeDamage(attackDamage, transform.position);
                 }
             }
 
-            yield return new WaitForSeconds(0.4f);
+            yield return new WaitForSeconds(attackRecovery);
 
             busy = false;
         }
 
-        // Called by Erik's PlayerAttack script.
+        // Called by BreakableBarricade after the Shield Bearer appears.
+        public void ReleaseFromBarricade()
+        {
+            waitingForBarricade = false;
+
+            nextAttack = Time.time + 0.5f;
+
+            Debug.Log("Shield Bearer released! He can now chase Erik.");
+        }
+
+        // Called by Erik's PlayerAttack.
         public void Hit(Vector2 from)
         {
-            if (dead) return;
+            if (dead)
+                return;
 
-            // Prevent the same swing from registering multiple hits.
+            // Prevent one axe swing from registering multiple hits.
             if (Time.time - lastHitTime < 0.2f)
                 return;
 
             lastHitTime = Time.time;
 
-            float side = Mathf.Sign(
-                from.x - transform.position.x
-            );
+            float side = Mathf.Sign(from.x - transform.position.x);
 
-            // Only blocks if you manually enable blockFromFront.
-            if (blockFromFront && side == facing)
+            // Try to block attacks coming from the front.
+            if (blockFromFront &&
+                side == facing &&
+                Time.time >= nextBlock &&
+                Random.value < blockChance)
             {
-                DH.Sfx(blockSound);
-                SetTrigger("Block");
+                nextBlock = Time.time + blockCooldown;
 
-                if (player == null)
-                    player = FindObjectOfType<PlayerHealth>();
+                SetTrigger("Block");
+                DH.Sfx(blockSound);
 
                 if (player != null)
                 {
-                    var prb = player.GetComponent<Rigidbody2D>();
+                    Rigidbody2D playerRb =
+                        player.GetComponent<Rigidbody2D>();
 
-                    if (prb != null)
+                    if (playerRb != null)
                     {
-                        prb.velocity = new Vector2(
-                            facing * blockPush,
+                        playerRb.velocity = new Vector2(
+                            -facing * blockPush,
                             2f
                         );
                     }
@@ -209,53 +255,55 @@ namespace DragonHunt.Level4
                 return;
             }
 
-            // Every successful hit removes 1 health.
+            // The attack was not blocked.
             health--;
 
             DH.Sfx(hurtSound);
+            SetTrigger("Damage");
 
-            Debug.Log("Shield Bearer Health: " + health);
+            Debug.Log("Shield Bearer health: " + health);
 
             if (health <= 0)
-            {
                 StartCoroutine(Die());
-            }
             else
-            {
                 StartCoroutine(Flash());
-            }
         }
 
         IEnumerator Flash()
         {
-            if (sr == null) yield break;
+            if (sr == null)
+                yield break;
 
-            sr.color = new Color(1f, 0.4f, 0.4f);
+            sr.color = Color.red;
 
             yield return new WaitForSeconds(0.12f);
 
-            if (!dead)
-                sr.color = Color.white;
+            sr.color = Color.white;
         }
 
         IEnumerator Die()
         {
             dead = true;
+            busy = true;
 
             DH.Sfx(deathSound);
 
-            rb.velocity = Vector2.zero;
+            Stop();
 
-            foreach (var c in GetComponents<Collider2D>())
-                c.enabled = false;
+            if (rb != null)
+                rb.simulated = false;
 
-            rb.simulated = false;
+            Collider2D[] colliders =
+                GetComponentsInChildren<Collider2D>();
+
+            foreach (Collider2D col in colliders)
+                col.enabled = false;
 
             if (sr != null)
             {
-                for (float t = 0; t < 0.6f; t += Time.deltaTime)
+                for (float t = 0; t < 0.5f; t += Time.deltaTime)
                 {
-                    DH.SetAlpha(sr, 1f - t / 0.6f);
+                    DH.SetAlpha(sr, 1f - t / 0.5f);
                     yield return null;
                 }
             }
@@ -263,30 +311,30 @@ namespace DragonHunt.Level4
             gameObject.SetActive(false);
         }
 
-        // Animator helpers.
-        bool Has(string param)
+        bool Has(string parameter)
         {
-            if (anim == null) return false;
+            if (anim == null)
+                return false;
 
-            foreach (var p in anim.parameters)
+            foreach (AnimatorControllerParameter p in anim.parameters)
             {
-                if (p.name == param)
+                if (p.name == parameter)
                     return true;
             }
 
             return false;
         }
 
-        void SetTrigger(string n)
+        void SetTrigger(string parameter)
         {
-            if (Has(n))
-                anim.SetTrigger(n);
+            if (Has(parameter))
+                anim.SetTrigger(parameter);
         }
 
-        void SetFloat(string n, float v)
+        void SetFloat(string parameter, float value)
         {
-            if (Has(n))
-                anim.SetFloat(n, v);
+            if (Has(parameter))
+                anim.SetFloat(parameter, value);
         }
     }
 }
