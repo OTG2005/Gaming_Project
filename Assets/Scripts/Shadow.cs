@@ -84,12 +84,14 @@ public class Shadow : MonoBehaviour, IDamageable
     bool breathingAtNet;
     float dir = 1f;
 
+    // Default layers when the script is added
     void Reset()
     {
         groundLayer = LayerMask.GetMask("Ground");
         enemyLayers = LayerMask.GetMask("Enemy");
     }
 
+    // Gets the components, health and default layers
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>(); sr = GetComponent<SpriteRenderer>();
@@ -100,8 +102,12 @@ public class Shadow : MonoBehaviour, IDamageable
         if (enemyLayers.value == 0) enemyLayers = LayerMask.GetMask("Enemy");
     }
 
+    Dialogue bossDialogue;
+
+    // Finds Erik and lets them walk through each other
     void Start()
     {
+        bossDialogue = FindObjectOfType<Dialogue>();
         erikHealth = FindObjectOfType<PlayerHealth>();
         if (erikHealth != null) erik = erikHealth.transform;
         // the ally dragon and Erik walk through each other
@@ -110,10 +116,13 @@ public class Shadow : MonoBehaviour, IDamageable
     }
 
     // ------------------------------------------------------------------ brain
+    // Picks a target and runs the breath / pounce states
     void Update()
     {
         UpdateAnimator();
         if (IsDead || erik == null) return;
+
+        if (state == State.Move && DialogueManager.SomeoneIsTalking(bossDialogue)) return;
 
         timer -= Time.deltaTime;
         if (breathTimer > 0f) breathTimer -= Time.deltaTime;
@@ -166,12 +175,14 @@ public class Shadow : MonoBehaviour, IDamageable
         }
     }
 
+    // Moves toward the target or follows Erik, jumping when needed
     void FixedUpdate()
     {
         if (IsDead || erik == null) return;
         if (state == State.Pouncing || state == State.Hurt) return;          // keep the jump / knockback speed
         if (state != State.Move) { StopX(); return; }                        // stands still while breathing
         if (talkHold) { MoveToTalkSpot(); return; }
+        if (DialogueManager.SomeoneIsTalking(bossDialogue)) { StopX(); return; }
 
         float goalX, speed = runSpeed;
         if (target != null)
@@ -268,6 +279,7 @@ public class Shadow : MonoBehaviour, IDamageable
         return best;
     }
 
+    // Chooses fire breath or pounce based on distance
     void ChooseAbility()
     {
         float dx = target.position.x - transform.position.x;
@@ -279,6 +291,7 @@ public class Shadow : MonoBehaviour, IDamageable
         else if (pounceTimer <= 0f && dist < clawRange) StartPounce(dx);      // close: short claw leap
     }
 
+    // Moves to a spot and breathes fire at a net
     public bool BreatheAtNet(Transform net, Vector2 castPosition)
     {
         if (IsDead || net == null || anim == null || anim.runtimeAnimatorController == null)
@@ -302,6 +315,7 @@ public class Shadow : MonoBehaviour, IDamageable
         return true;
     }
 
+    // Starts the fire breath wind-up
     void StartBreath(float dx)
     {
         Face(dx);
@@ -311,6 +325,7 @@ public class Shadow : MonoBehaviour, IDamageable
         if (anim != null) anim.SetTrigger("Breath");       // rear up -> roar -> fire -> recover
     }
 
+    // Starts breathing fire
     void StartBreathing()
     {
         state = State.Breathing;
@@ -321,6 +336,7 @@ public class Shadow : MonoBehaviour, IDamageable
         ClipPlayer.Play(breathSfx);
     }
 
+    // Starts the pounce wind-up
     void StartPounce(float dx)
     {
         Face(dx);
@@ -331,6 +347,7 @@ public class Shadow : MonoBehaviour, IDamageable
         if (anim != null) anim.SetTrigger("Pounce");       // crouch -> leap
     }
 
+    // Leaps at the target
     void Leap()
     {
         state = State.Pouncing;
@@ -342,6 +359,7 @@ public class Shadow : MonoBehaviour, IDamageable
         ClipPlayer.Play(pounceSfx);
     }
 
+    // Centre of the fire breath area
     Vector2 BreathCenter()
     {
         Vector2 mouth = (Vector2)transform.position + new Vector2(FacingDir() * mouthOffset.x, mouthOffset.y);
@@ -395,6 +413,7 @@ public class Shadow : MonoBehaviour, IDamageable
         }
     }
 
+    // Defeated: stop and play the death animation
     void Die()
     {
         IsDead = true;
@@ -406,6 +425,7 @@ public class Shadow : MonoBehaviour, IDamageable
         onDied?.Invoke(this);
     }
 
+    // Flashes red when hit
     System.Collections.IEnumerator Flash()
     {
         sr.color = new Color(1f, 0.55f, 0.55f);
@@ -413,9 +433,18 @@ public class Shadow : MonoBehaviour, IDamageable
         sr.color = Color.white;
     }
 
-    void OnCollisionEnter2D(Collision2D c) { ContactHurt(c.collider); }
-    void OnCollisionStay2D(Collision2D c)  { ContactHurt(c.collider); }
+    // On contact: ignore Erik (ally) or hurt Erik (enemy)
+    void OnCollisionEnter2D(Collision2D c) { IgnoreErikAgain(c.collider); ContactHurt(c.collider); }
+    void OnCollisionStay2D(Collision2D c)  { IgnoreErikAgain(c.collider); ContactHurt(c.collider); }
 
+    // Ally Shadow never collides with Erik
+    void IgnoreErikAgain(Collider2D other)
+    {
+        if (team != Team.Ally || col == null) return;
+        if (other.GetComponentInParent<PlayerHealth>() != null) Physics2D.IgnoreCollision(col, other);
+    }
+
+    // Enemy Shadow hurts Erik on contact
     void ContactHurt(Collider2D other)
     {
         if (IsDead || team != Team.Enemy || contactDamage <= 0) return;
@@ -432,8 +461,10 @@ public class Shadow : MonoBehaviour, IDamageable
         rb.velocity = Vector2.zero;
     }
 
+    // Stops moving sideways
     void StopX() { rb.velocity = new Vector2(0f, rb.velocity.y); }
 
+    // Sends speed, height and grounded to the Animator
     void UpdateAnimator()
     {
         if (anim == null) return;
@@ -442,9 +473,12 @@ public class Shadow : MonoBehaviour, IDamageable
         anim.SetBool("Grounded", IsDead || IsGrounded());
     }
 
+    // Flips the sprite to face a direction
     void Face(float dx) { if (Mathf.Abs(dx) > 0.05f) sr.flipX = spriteFacesRight ? dx < 0f : dx > 0f; }
+    // 1 if facing right, -1 if facing left
     float FacingDir() { return (sr.flipX == spriteFacesRight) ? -1f : 1f; }
 
+    // True if standing on the ground
     bool IsGrounded()
     {
         if (col == null) return true;
@@ -452,6 +486,7 @@ public class Shadow : MonoBehaviour, IDamageable
         return Physics2D.OverlapBox(new Vector2(b.center.x, b.min.y), new Vector2(b.size.x * 0.8f, 0.1f), 0f, groundLayer);
     }
 
+    // True if a wall is in front
     bool WallAhead(float move)
     {
         if (col == null) return false;
@@ -459,6 +494,7 @@ public class Shadow : MonoBehaviour, IDamageable
         return Physics2D.Raycast(from, new Vector2(move, 0f), col.bounds.extents.x + 0.3f, groundLayer);
     }
 
+    // Shows the ranges in the Scene view
     void OnDrawGizmosSelected()
     {
         if (sr == null) sr = GetComponent<SpriteRenderer>();

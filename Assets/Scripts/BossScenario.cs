@@ -37,7 +37,7 @@ public class BossScenario : MonoBehaviour
     public bool requireArmyCleared = true;  // the fight only starts when the whole army is defeated
 
     [Header("Voice lines")]
-    public NPCDialogue introDialogue;       // the intro as a dialogue box + voice (Lab 9). Empty = only introClip
+    public NPCDialogue introDialogue;       // the intro as a dialogue box + voice. Empty = only introClip
     public AudioClip introClip;             // at the meet checkpoint (once) - used when there is no introDialogue
     public NPCDialogue afterArmyDialogue;   // at the fight checkpoint, as a dialogue box + voice. Empty = only afterArmyClip
     public AudioClip afterArmyClip;         // at the fight checkpoint
@@ -62,7 +62,7 @@ public class BossScenario : MonoBehaviour
     [Header("When the boss is defeated")]
     [Tooltip("Crossbow Hunter: he gives Erik his crossbow -> Erik switches to the crossbow sprite sheet (PlayerWeapon).")]
     public bool giveErikCrossbow = false;
-    public NPCDialogue defeatDialogue;      // what the boss says while he lies there (dialogue box + voice, Lab 9)
+    public NPCDialogue defeatDialogue;      // what the boss says while he lies there (dialogue box + voice)
     public float fallTime = 1.2f;           // how long he takes to fall over before he starts talking
     [Range(0.2f, 1f)] public float zoomFactor = 0.5f;   // camera zoom on the fallen boss (0.5 = twice as close)
     public float zoomTime = 0.8f;
@@ -208,11 +208,21 @@ public class BossScenario : MonoBehaviour
         if (follow != null) follow.enabled = false;
         if (cam != null) StartCoroutine(MoveCamera(cam, FocusPoint(cam), camStartSize * zoomFactor, zoomTime));
 
-        yield return new WaitForSeconds(Mathf.Max(0f, fallTime - waited));
-        while (!gathered) yield return null;
-        boss.SetTalking(true);
-        yield return StartCoroutine(Talk(defeatDialogue, defeatClip, 0f));
-        boss.SetTalking(false);
+        // he falls over (Dying), then lies there and talks while his defeat dialogue runs (dialogue + voice)
+        yield return new WaitForSeconds(fallTime);
+        if (defeatDialogue != null && defeatDialogue.StartDialogue())
+        {
+            boss.SetTalking(true);
+            while (defeatDialogue.IsPlaying) yield return null;
+            boss.SetTalking(false);
+        }
+        else if (defeatClip != null)                             // no dialogue set: only the voice line
+        {
+            ClipPlayer.PlayStoryVoice(defeatClip);
+            boss.SetTalking(true);
+            yield return new WaitForSeconds(Mathf.Max(0f, defeatClip.length - fallTime));
+            boss.SetTalking(false);
+        }
 
         // the camera goes back to how it was
         if (cam != null)

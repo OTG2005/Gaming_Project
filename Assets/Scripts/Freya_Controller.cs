@@ -48,15 +48,20 @@ public class Freya_Controller : MonoBehaviour
 
     Rigidbody2D rb; SpriteRenderer sr; Animator anim; Collider2D col;
     Transform target;                       // the hunter she is fighting right now
+    Collider2D targetCol;
     float attackTimer, jumpTimer, hitReactTimer;
     bool grounded;
 
+    // Default layers when the script is added
     void Reset()
     {
         groundLayer = LayerMask.GetMask("Ground");
         enemyLayers = LayerMask.GetMask("Enemy");
     }
 
+    Dialogue bossDialogue;
+
+    // Gets the components and default layers
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>(); sr = GetComponent<SpriteRenderer>();
@@ -67,8 +72,10 @@ public class Freya_Controller : MonoBehaviour
         if (callout == null) callout = GetComponent<FreyaCallout>();
     }
 
+    // Finds Erik and lets them walk through each other
     void Start()
     {
+        bossDialogue = FindObjectOfType<Dialogue>();
         if (player == null)
         {
             var p = FindObjectOfType<PlayerHealth>();
@@ -80,10 +87,12 @@ public class Freya_Controller : MonoBehaviour
     }
 
     // ------------------------------------------------------------------ brain (every frame)
+    // Picks a target, attacks when close, teleports to Erik if too far
     void Update()
     {
         UpdateAnimator();
         if (player == null) return;
+        if (DialogueManager.SomeoneIsTalking(bossDialogue)) return;
 
         grounded = IsGrounded();
         if (attackTimer > 0f) attackTimer -= Time.deltaTime;
@@ -106,14 +115,16 @@ public class Freya_Controller : MonoBehaviour
         {
             float dx = target.position.x - transform.position.x;
             Face(dx);
-            if (Mathf.Abs(dx) <= attackRange && attackTimer <= 0f) StartAttack();
+            if (GapToTarget() <= attackRange * 0.6f && attackTimer <= 0f) StartAttack();
         }
     }
 
     // ------------------------------------------------------------------ movement (physics)
+    // Moves toward the target or follows behind Erik, jumping when needed
     void FixedUpdate()
     {
         if (player == null) { StopX(); return; }
+        if (DialogueManager.SomeoneIsTalking(bossDialogue)) { StopX(); return; }
         if (hitReactTimer > 0f) return;                    // being knocked back
         if (talkHold) { MoveToTalkSpot(); return; }
         if (target == null && !player.gameObject.activeInHierarchy) { StopX(); return; }
@@ -121,9 +132,8 @@ public class Freya_Controller : MonoBehaviour
         float goalX, speed = runSpeed;
         if (target != null)
         {
-            // run up to the hunter and stop just in front of him
             float side = Mathf.Sign(transform.position.x - target.position.x);
-            goalX = target.position.x + side * attackRange * 0.7f;
+            goalX = target.position.x + side * (HalfWidth(targetCol) + HalfWidth(col) + 0.2f);
         }
         else
         {
@@ -174,9 +184,11 @@ public class Freya_Controller : MonoBehaviour
     }
 
     // ------------------------------------------------------------------ fighting
+    // Finds the closest enemy she can hit
     Transform FindTarget()
     {
         Transform best = null;
+        targetCol = null;
         float bestDist = float.MaxValue;
         foreach (var hit in Physics2D.OverlapCircleAll(transform.position, engageRange, enemyLayers))
         {
@@ -188,11 +200,12 @@ public class Freya_Controller : MonoBehaviour
             if (hit.GetComponentInParent<CrossbowBolt>() != null) continue;
             if (Mathf.Abs(hit.transform.position.y - transform.position.y) > maxHeightDifference) continue;
             float d = Vector2.Distance(transform.position, hit.transform.position);
-            if (d < bestDist) { bestDist = d; best = hit.transform; }
+            if (d < bestDist) { bestDist = d; best = hit.transform; targetCol = hit; }
         }
         return best;
     }
 
+    // Plays the attack animation and lands the hit after a short delay
     void StartAttack()
     {
         attackTimer = attackCooldown;
@@ -200,6 +213,7 @@ public class Freya_Controller : MonoBehaviour
         Invoke(nameof(DoHit), hitDelay);
     }
 
+    // Damages every enemy in front of her
     void DoHit()
     {
         // same idea as Erik's PlayerAttack: a circle in front of her hurts every enemy inside it
@@ -215,6 +229,12 @@ public class Freya_Controller : MonoBehaviour
     /// Freya can't be defeated - hunters only knock her back a little (plays her Damage animation).
     void OnCollisionEnter2D(Collision2D c)
     {
+        if (col != null && c.collider.GetComponentInParent<PlayerHealth>() != null)
+        {
+            Physics2D.IgnoreCollision(col, c.collider);
+            return;
+        }
+
         if (((1 << c.gameObject.layer) & enemyLayers.value) == 0 || hitReactTimer > 0f) return;
         hitReactTimer = 0.4f;
         if (anim != null) anim.SetTrigger("Hit");
@@ -223,6 +243,7 @@ public class Freya_Controller : MonoBehaviour
     }
 
     // ------------------------------------------------------------------ following
+    // True if Erik is higher, a wall is ahead, or there is a gap
     bool ShouldJump(float move)
     {
         // Erik is standing higher than her and close (e.g. on a ledge / fortress step)
@@ -235,12 +256,14 @@ public class Freya_Controller : MonoBehaviour
         return false;
     }
 
+    // Jumps
     void Jump()
     {
         jumpTimer = jumpCooldown;
         rb.velocity = new Vector2(rb.velocity.x, jumpSpeed);   // Height > 0 -> Freya_Jump animation
     }
 
+    // Appears right behind Erik
     void TeleportToErik()
     {
         var erikSr = player.GetComponent<SpriteRenderer>();
@@ -251,8 +274,20 @@ public class Freya_Controller : MonoBehaviour
     }
 
     // ------------------------------------------------------------------ helpers
+    // Stops moving sideways
     void StopX() { rb.velocity = new Vector2(0f, rb.velocity.y); }
 
+    // Half the width of a collider
+    float HalfWidth(Collider2D c) { return c != null ? c.bounds.extents.x : 0f; }
+
+    // Space between her body and the target's body
+    float GapToTarget()
+    {
+        float centres = Mathf.Abs(target.position.x - transform.position.x);
+        return centres - HalfWidth(col) - HalfWidth(targetCol);
+    }
+
+    // Sends speed, height and grounded to the Animator
     void UpdateAnimator()
     {
         if (anim == null) return;
@@ -261,15 +296,19 @@ public class Freya_Controller : MonoBehaviour
         anim.SetBool("Grounded", IsGrounded());
     }
 
+    // Turns to face Erik
     void FaceErik() { if (player != null) Face(player.position.x - transform.position.x); }
 
+    // Flips the sprite to face a direction
     void Face(float dx)
     {
         if (Mathf.Abs(dx) > 0.05f) sr.flipX = spriteFacesRight ? dx < 0f : dx > 0f;
     }
 
+    // 1 if facing right, -1 if facing left
     float FacingDir() { return (sr.flipX == spriteFacesRight) ? -1f : 1f; }
 
+    // True if she is standing on the ground
     bool IsGrounded()
     {
         if (col == null) return true;
@@ -277,6 +316,7 @@ public class Freya_Controller : MonoBehaviour
         return Physics2D.OverlapBox(new Vector2(b.center.x, b.min.y), new Vector2(b.size.x * 0.8f, 0.1f), 0f, groundLayer);
     }
 
+    // True if a wall is in front of her
     bool WallAhead(float move)
     {
         if (col == null) return false;
@@ -284,6 +324,7 @@ public class Freya_Controller : MonoBehaviour
         return Physics2D.Raycast(from, new Vector2(move, 0f), col.bounds.extents.x + 0.3f, groundLayer);
     }
 
+    // True if there is ground in front of her
     bool GroundAhead(float move)
     {
         if (col == null) return true;
@@ -291,6 +332,7 @@ public class Freya_Controller : MonoBehaviour
         return Physics2D.Raycast(from, Vector2.down, 3f, groundLayer);
     }
 
+    // Shows her ranges in the Scene view
     void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.green;  Gizmos.DrawWireSphere(transform.position, engageRange);

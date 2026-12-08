@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// Lab 9, Exercise #27 - Erik shoots bolts with the crossbow (the lab's ABShooting script).
+/// Erik shoots bolts with the crossbow.
 /// Switched on by PlayerWeapon after the Crossbow Hunter is defeated (until then Erik uses his axe).
 /// The attack key (X) still triggers the "attack" animation (PlayerAnimatorParams); with the
 /// crossbow animator that animation is the shooting one.

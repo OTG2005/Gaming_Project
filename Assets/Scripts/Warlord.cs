@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// The Warlord (boss) and his spear soldiers (army). Inherits the Lab 6 EnemyController super class.
+/// The Warlord (boss) and his spear soldiers (army). Inherits the EnemyController super class.
 ///
 /// He has 3 attacks. Each one starts with a clear WIND-UP pose (the warning), then the attack:
 ///   1 STRIKE  - spear raised overhead, then brought down in front of him   -> step back

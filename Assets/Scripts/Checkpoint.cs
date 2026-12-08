@@ -4,9 +4,10 @@ using UnityEngine;
 
 public class Checkpoint : MonoBehaviour
 {
+    // Erik touched the checkpoint: save it as his respawn point
     void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.GetComponentInParent<PlayerHealth>() == null && !other.CompareTag("Player")) return;
+        if (other.GetComponentInParent<PlayerHealth>() == null) return;
 
         // levelmanger (used by DeadlyDrop and by PlayerHealth when "Use Level Manager Respawn" is ticked)
         var lm = FindObjectOfType<levelmanger>();

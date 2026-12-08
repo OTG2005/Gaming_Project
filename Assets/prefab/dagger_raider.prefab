@@ -150,7 +150,7 @@ MonoBehaviour:
   maxSpeed: 3.5
   damage: 15
   maxHealth: 50
-  noticeRange: 8
+  noticeRange: 12
   sr: {fileID: 8491950017927015846}
   player: {fileID: 0}
 --- !u!95 &8491950017927015841
