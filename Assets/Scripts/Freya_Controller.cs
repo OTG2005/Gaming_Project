@@ -99,6 +99,9 @@ public class Freya_Controller : MonoBehaviour
         if (jumpTimer > 0f) jumpTimer -= Time.deltaTime;
         if (hitReactTimer > 0f) hitReactTimer -= Time.deltaTime;
 
+        // 0. a boss is talking: she walks to her talk spot and waits there (no fighting)
+        if (talkHold) { target = null; return; }
+
         // 1. pick an enemy to fight (she fights even while Erik is away / respawning)
         target = FindTarget();
 
@@ -121,8 +124,9 @@ public class Freya_Controller : MonoBehaviour
     void FixedUpdate()
     {
         if (player == null) { StopX(); return; }
-        if (DialogueManager.SomeoneIsTalking(bossDialogue)) { StopX(); return; }
         if (hitReactTimer > 0f) return;                    // being knocked back
+        if (talkHold) { MoveToTalkSpot(); return; }        // walking to / standing at her talk spot comes first
+        if (DialogueManager.SomeoneIsTalking(bossDialogue)) { StopX(); return; }
         if (target == null && !player.gameObject.activeInHierarchy) { StopX(); return; }
 
         float goalX, speed = runSpeed;
@@ -148,6 +152,35 @@ public class Freya_Controller : MonoBehaviour
         if (target == null) Face(move);
 
         if (grounded && jumpTimer <= 0f && ShouldJump(move)) Jump();
+    }
+
+    // ------------------------------------------------------------------ talk spot (BossScenario)
+    bool talkHold; float talkX; Transform talkLook;
+
+    /// A boss is about to talk: walk to x and stand there facing lookAt (no fighting) until ReleaseTalkSpot().
+    public void GoToTalkSpot(float x, Transform lookAt) { talkHold = true; talkX = x; talkLook = lookAt; target = null; }
+    public void ReleaseTalkSpot() { talkHold = false; }
+    public bool AtTalkSpot { get { return !talkHold || Mathf.Abs(transform.position.x - talkX) < 0.3f; } }
+
+    void MoveToTalkSpot()
+    {
+        float dx = talkX - transform.position.x;
+        if (Mathf.Abs(dx) > teleportDistance)               // far away (e.g. left behind): appear at the spot
+        {
+            transform.position = new Vector3(talkX, transform.position.y + 0.3f, transform.position.z);
+            rb.velocity = Vector2.zero;
+            return;
+        }
+        if (Mathf.Abs(dx) < 0.25f)
+        {
+            StopX();
+            if (talkLook != null) Face(talkLook.position.x - transform.position.x);
+            return;
+        }
+        float move = Mathf.Sign(dx);
+        rb.velocity = new Vector2(move * (Mathf.Abs(dx) > 3f ? catchUpSpeed : runSpeed), rb.velocity.y);
+        Face(move);
+        if (grounded && jumpTimer <= 0f && WallAhead(move)) Jump();
     }
 
     // ------------------------------------------------------------------ fighting

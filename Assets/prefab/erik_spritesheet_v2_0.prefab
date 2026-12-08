@@ -220,7 +220,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 339e192eb7a2f4549913971fc3323d39, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  attackKey: 107
+  attackKey: 120
   damage: 25
   range: 0.9
   hitDelay: 0.15

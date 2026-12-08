@@ -1,33 +1,29 @@
 using UnityEngine;
 using TMPro;
 
-/// <summary>Shows a speech bubble above Freya for a few seconds.
-/// Put on Freya. Make a child object "Bubble" (bubble sprite + TextMeshPro text) and drag it in.</summary>
+/// <summary>Freya says a short line. Put on Freya.
+/// The line is shown in the dialogue box at the bottom of the screen (DialogueBox, same in every level),
+/// for a few seconds or until Enter / E. The old speech bubble above her ("Bubble") is kept hidden.</summary>
 public class FreyaCallout : MonoBehaviour
 {
-    public GameObject bubble;
+    public string speakerName = "Freya";
+    public GameObject bubble;              // old speech bubble - no longer shown
     public TMP_Text text;
-    public float showTime = 1.8f;
+    public float showTime = 2.5f;
     public AudioSource voice;              // optional recorded line
-    float timer;
 
     void Start() { if (bubble != null) bubble.SetActive(false); }
 
-    public void Say(string line)
+    public void Say(string line) { Say(line, showTime); }
+
+    /// Same, but the line stays for the given number of seconds (for longer lines).
+    public void Say(string line, float seconds)
     {
-        if (bubble == null) return;
-        if (text != null) text.text = line;
-        bubble.SetActive(true);
-        timer = showTime;
+        if (string.IsNullOrEmpty(line)) return;
+        DialogueBox.Say(speakerName, line, Mathf.Max(seconds, ReadTime(line)));
         if (voice != null) voice.Play();
     }
 
-    void Update()
-    {
-        if (timer > 0f)
-        {
-            timer -= Time.deltaTime;
-            if (timer <= 0f) bubble.SetActive(false);
-        }
-    }
+    /// Long enough to read the line (about 14 letters a second).
+    public static float ReadTime(string line) => 1.2f + line.Length / 14f;
 }

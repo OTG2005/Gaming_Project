@@ -8,8 +8,8 @@ public class FallingBeam : MonoBehaviour
     public float warnTime = 0.8f;
     public float fallGravity = 3f;
     public float resetDelay = 6f;
-    public string creakSound = "beam_creak";
-    public string crashSound = "beam_crash";
+    public string creakSound = "dummy_hit_wood";
+    public string crashSound = "dummy_hit_wood";
 
     Rigidbody2D body;
     PlayerHealth player;

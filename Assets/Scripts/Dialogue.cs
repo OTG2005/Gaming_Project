@@ -5,12 +5,12 @@ using TMPro; //need to use this namespace to be able to utilise the TextMesh Pro
 /// <summary>
 /// Dialogue Manager (put it on an empty object called "DialogueManager").
 ///
-/// A dialogue box (Panel) with a TextMeshPro text and a "Next" button, the
+/// A dialogue box (Panel) at the bottom of the screen with a TextMeshPro text (no Next button), the
 /// sentences are typed letter by letter with a Coroutine, and the player is frozen while talking.
 ///
 /// Added for the boss intros:
 ///  - the voice is ONE audio clip. Every sentence has a start time inside that clip ("Start Times"),
-///  - pressing the Next button OR the Next key (Enter / E) skips the rest of the current sentence:
+///  - pressing the Next key (Enter / E) skips the rest of the current sentence:
 ///    the text goes to the next sentence and the audio SEEKS to where that sentence begins,
 ///  - when the voice reaches the start of the next sentence, the text follows by itself.
 /// </summary>
@@ -59,7 +59,8 @@ public class Dialogue : MonoBehaviour
         //Both the dialogue box and the continue button should be disabled when the level begins
         //and no convo has been triggered yet
         dialogueBox.SetActive(false);
-        if (continueButton != null) continueButton.SetActive(false);
+        // no Next button: Enter / E skips (same in every level), so the old button stays hidden
+        if (continueButton != null) { continueButton.SetActive(false); continueButton = null; }
         if (playerRB == null)
         {
             var p = FindObjectOfType<PlayerHealth>();
@@ -148,6 +149,7 @@ public class Dialogue : MonoBehaviour
         {
             //this section gets executed when all sentences have been displayed
             voice.Stop(); //cuts whatever is left of the recording
+            voice.clip = null; //forget it, so the next conversation starts clean
             textDisplay.text = ""; //clear the displayed text
             dialogueBox.SetActive(false); //disable the dialogue box
             this.dialogueSentences = null; //clear the sentences array
@@ -209,9 +211,17 @@ public class Dialogue : MonoBehaviour
     {
         if (!HasVoice) return;
         float t = Mathf.Clamp(startTimes[i], 0f, Mathf.Max(0f, voiceClip.length - 0.05f));
-        if (voice.clip != voiceClip) voice.clip = voiceClip;
+        if (voice.clip != voiceClip)
+        {
+            // a new recording: the AudioSource still remembers the last seek of the previous one
+            // (e.g. 18.75 s of the 23 s intro). Play() would try to start the new, shorter clip there
+            // -> "An invalid seek position was passed to this function". Start it from 0 instead.
+            voice.Stop();
+            voice.clip = voiceClip;
+            voice.timeSamples = 0;
+        }
         voice.volume = SoundManager.I != null ? SoundManager.I.sfxVolume : 1f;
+        voice.time = t; //seeks to that moment of the recording (before Play, so it starts right there)
         if (!voice.isPlaying) voice.Play();
-        voice.time = t; //seeks to that moment of the recording
     }
 }

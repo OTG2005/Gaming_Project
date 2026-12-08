@@ -21,7 +21,7 @@ public class PlayerHealth : MonoBehaviour
     public string movementScriptName = "PlayerController";
     public HealthBarUI healthBar;          // drag the HealthBar here
     public LivesUI livesUI;                // drag the Lives object here
-    public GameOverUI gameOver;            // drag the Canvas (with GameOverUI) here
+    [HideInInspector] public GameOverUI gameOver;   // not used: Game Over is its own scene (GameOverUI.ShowAnywhere)
 
     public int Health { get; private set; }
     public int Lives { get; private set; }
@@ -96,31 +96,39 @@ public class PlayerHealth : MonoBehaviour
         Lives = Mathf.Max(0, Lives - 1);
         UpdateUI();
 
-        if (Lives > 0)
-        {
-            if (useLevelManagerRespawn)
-            {
-                var lm = FindObjectOfType<levelmanger>();
-                if (lm != null) { StartCoroutine(RespawnViaLevelManager(lm)); return; }
-                Debug.LogError("PlayerHealth: useLevelManagerRespawn is enabled, but no levelmanger was found in the scene.");
-                return;
-            }
+        if (Lives > 0) RespawnAtCheckpoint();
+        else GameOverUI.ShowAnywhere();   // no lives left: the Game Over scene (same in every level)
+    }
 
-            var rm = FindObjectOfType<RespawnManager>();
-            if (rm != null)
-            {
-                rm.respawnDelay = respawnDelay;
-                rm.RespawnWithFullHealth();
-            }
-            else
-            {
-                var lm = FindObjectOfType<levelmanger>();
-                if (lm != null) StartCoroutine(RespawnViaLevelManager(lm));
-                else Debug.LogError("PlayerHealth: neither RespawnManager nor levelmanger found in the scene.");
-            }
+    /// Game Over -> Retry: lives back to full, then back to the last checkpoint with full health.
+    public void RetryFromCheckpoint()
+    {
+        ResetLives();
+        RespawnAtCheckpoint();
+    }
+
+    void RespawnAtCheckpoint()
+    {
+        if (useLevelManagerRespawn)
+        {
+            var lm = FindObjectOfType<levelmanger>();
+            if (lm != null) { StartCoroutine(RespawnViaLevelManager(lm)); return; }
+            Debug.LogError("PlayerHealth: useLevelManagerRespawn is enabled, but no levelmanger was found in the scene.");
+            return;
         }
-        else if (gameOver != null) gameOver.Show();
-        else Debug.LogError("PlayerHealth: no lives left but Game Over is not linked.");
+
+        var rm = FindObjectOfType<RespawnManager>();
+        if (rm != null)
+        {
+            rm.respawnDelay = respawnDelay;
+            rm.RespawnWithFullHealth();
+        }
+        else
+        {
+            var lmFallback = FindObjectOfType<levelmanger>();
+            if (lmFallback != null) StartCoroutine(RespawnViaLevelManager(lmFallback));
+            else Debug.LogError("PlayerHealth: neither RespawnManager nor levelmanger found in the scene.");
+        }
     }
 
     System.Collections.IEnumerator RespawnViaLevelManager(levelmanger lm)

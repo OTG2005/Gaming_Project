@@ -520,8 +520,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 56c30379ba8294d40a27cfc97d0461d0, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   hitsToBreak: 2
   dragon: {fileID: 1859427947}
   freya: {fileID: 1337781157}
@@ -873,8 +873,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1d5e85d4696ac374c9a8843d131a81d3, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   maxHealth: 50
   contactDamage: 10
   ringPrefab: {fileID: 2129796712659188233, guid: 2d7c1765741ee3440813274e5e53c6e5, type: 3}
@@ -1004,7 +1004,7 @@ Animator:
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
-  m_WarningMessage:
+  m_WarningMessage: 
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorControllerStateOnDisable: 0
@@ -1049,8 +1049,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.025, g: 0.018, b: 0.023, a: 1}
   m_RaycastTarget: 0
@@ -1424,8 +1424,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6f275da18a7ae5f4f837b4afbb994b98, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!61 &397438072 stripped
 BoxCollider2D:
   m_CorrespondingSourceObject: {fileID: 4319725154660326579, guid: c0e4eeadc2d60314286b49c1dab58156, type: 3}
@@ -1462,8 +1462,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1d5e85d4696ac374c9a8843d131a81d3, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   maxHealth: 50
   contactDamage: 10
   ringPrefab: {fileID: 2129796712659188233, guid: 2d7c1765741ee3440813274e5e53c6e5, type: 3}
@@ -1608,7 +1608,7 @@ Animator:
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
-  m_WarningMessage:
+  m_WarningMessage: 
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorControllerStateOnDisable: 0
@@ -2118,9 +2118,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7faab89709e4f5140834bae2aaf7ba7a, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  musicName: bgm_level1_gate_loop
+  m_Name: 
+  m_EditorClassIdentifier: 
+  musicName: bgm_lvl_2
   musicVolume: 0.855
   ambienceNames: []
   ambienceVolume: 0.755
@@ -2171,8 +2171,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3d4bf0ff991986e4cbcdb808e81957f5, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   damage: 25
   detectWidth: 10
   detectHeight: 8
@@ -2594,14 +2594,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 47baa0c55b12c054db2c919913d622ef, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   postRenderer: {fileID: 1147283562}
   unlitSprite: {fileID: 21300000, guid: 60995d435efce0f4da9bbddd0bad7f30, type: 3}
   litSprite: {fileID: 21300000, guid: ebaee0677f510eb47b752c9b1aae7a12, type: 3}
   startLit: 1
   lightSound: {fileID: 0}
-  lightSoundKey:
+  lightSoundKey: 
 --- !u!61 &1147283561
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -4076,8 +4076,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3422cad8f73c84a4daa424f31f481a07, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   panel: {fileID: 1917903842}
   mainMenuScene: Main_Menu
 --- !u!1 &1559489327
@@ -4786,7 +4786,7 @@ Animator:
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
-  m_WarningMessage:
+  m_WarningMessage: 
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorControllerStateOnDisable: 0
@@ -5817,7 +5817,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 688942264499868653, guid: 7b489e4b3ab559948bac3d9257c4f272, type: 3}
       propertyPath: m_Controller
-      value:
+      value: 
       objectReference: {fileID: 22100000, guid: b85ac3704a7bf424e9238364b6151c83, type: 2}
     - target: {fileID: 688942264499868656, guid: 7b489e4b3ab559948bac3d9257c4f272, type: 3}
       propertyPath: jumpHeight
@@ -5837,7 +5837,7 @@ PrefabInstance:
       objectReference: {fileID: 323519431}
     - target: {fileID: 688942264499868657, guid: 7b489e4b3ab559948bac3d9257c4f272, type: 3}
       propertyPath: maxHealth
-      value: 110
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 688942264499868658, guid: 7b489e4b3ab559948bac3d9257c4f272, type: 3}
       propertyPath: cooldown

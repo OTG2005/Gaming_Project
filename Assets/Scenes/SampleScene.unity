@@ -513,7 +513,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 47
+  m_RootOrder: 46
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &166725378
 GameObject:
@@ -1570,7 +1570,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 5666250622233146602, guid: 930b552656f7aec4190c3c45e25027a4, type: 3}
       propertyPath: m_RootOrder
-      value: 54
+      value: 53
       objectReference: {fileID: 0}
     - target: {fileID: 5666250622233146602, guid: 930b552656f7aec4190c3c45e25027a4, type: 3}
       propertyPath: m_LocalScale.x
@@ -1695,7 +1695,14 @@ MonoBehaviour:
   escortSpeed: 3
   escortStartRange: 22
   boardTime: 2.5
-  boardEndScale: 0.25
+  dialogueManager: {fileID: 0}
+  farewellClip: {fileID: 0}
+  talkRange: 10
+  bubbleOffset: {x: 0, y: 3.5}
+  farewellSentences:
+  - Too slow, little Viking.
+  - The dragon belongs to the Warlord now.
+  - If you want it back... come to Vorgrim. If you dare.
 --- !u!1 &704313508 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 1567516880456692453, guid: 134d251b99e1bb64386f7c39dd934db3, type: 3}
@@ -1821,7 +1828,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 53
+  m_RootOrder: 52
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &795420495
 GameObject:
@@ -2601,7 +2608,7 @@ MonoBehaviour:
   onBroken:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 181205289}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: VillagerEscape, Assembly-CSharp
         m_MethodName: Run
         m_Mode: 1
@@ -2704,7 +2711,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 45
+  m_RootOrder: 44
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1079848933 stripped
 GameObject:
@@ -2740,7 +2747,14 @@ MonoBehaviour:
   escortSpeed: 3
   escortStartRange: 22
   boardTime: 2.5
-  boardEndScale: 0.25
+  dialogueManager: {fileID: 0}
+  farewellClip: {fileID: 0}
+  talkRange: 10
+  bubbleOffset: {x: 0, y: 3.5}
+  farewellSentences:
+  - Too slow, little Viking.
+  - The dragon belongs to the Warlord now.
+  - If you want it back... come to Vorgrim. If you dare.
 --- !u!114 &1079848945
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3080,7 +3094,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 49
+  m_RootOrder: 48
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1185147199
 MonoBehaviour:
@@ -3129,7 +3143,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   nextSceneName: Level_2
-  mustBeDefeated: []
+  mustBeDefeated:
+  - {fileID: 566196172}
+  - {fileID: 1402362212}
   lockedLine: We can't leave yet - the hunters are still here!
   fadeTime: 1.2
   sound: level_complete
@@ -3174,7 +3190,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 46
+  m_RootOrder: 45
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1310424734
 GameObject:
@@ -3527,7 +3543,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 50
+  m_RootOrder: 49
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1361236100
 MonoBehaviour:
@@ -3853,7 +3869,14 @@ MonoBehaviour:
   escortSpeed: 3
   escortStartRange: 22
   boardTime: 2.5
-  boardEndScale: 0.25
+  dialogueManager: {fileID: 0}
+  farewellClip: {fileID: 0}
+  talkRange: 10
+  bubbleOffset: {x: 0, y: 3.5}
+  farewellSentences:
+  - Too slow, little Viking.
+  - The dragon belongs to the Warlord now.
+  - If you want it back... come to Vorgrim. If you dare.
 --- !u!114 &1402362224
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4354,7 +4377,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 52
+  m_RootOrder: 51
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1585971436
 GameObject:
@@ -5418,7 +5441,7 @@ Transform:
   m_Children:
   - {fileID: 432189861}
   m_Father: {fileID: 0}
-  m_RootOrder: 51
+  m_RootOrder: 50
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1926931058
 GameObject:
@@ -5537,7 +5560,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 48
+  m_RootOrder: 47
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1956348883
 GameObject:
@@ -6378,11 +6401,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 688942264499868651, guid: 7b489e4b3ab559948bac3d9257c4f272, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 29.56
+      value: -8.14
       objectReference: {fileID: 0}
     - target: {fileID: 688942264499868651, guid: 7b489e4b3ab559948bac3d9257c4f272, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -1.76
+      value: -1.55
       objectReference: {fileID: 0}
     - target: {fileID: 688942264499868651, guid: 7b489e4b3ab559948bac3d9257c4f272, type: 3}
       propertyPath: m_LocalPosition.z

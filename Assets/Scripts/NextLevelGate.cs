@@ -55,6 +55,20 @@ public class NextLevelGate : MonoBehaviour
         FreyaSays.Line(freyaLine);
         if (!string.IsNullOrEmpty(freyaVoice)) SoundManager.Play(freyaVoice);
 
+        string scene = nextSceneName;
+        if (string.IsNullOrEmpty(scene))
+        {
+            int next = SceneManager.GetActiveScene().buildIndex + 1;
+            if (next < SceneManager.sceneCountInBuildSettings)
+                scene = System.IO.Path.GetFileNameWithoutExtension(SceneUtility.GetScenePathByBuildIndex(next));
+            else { Debug.LogError("NextLevelGate: there is no next scene in File > Build Settings. Add Level 2 there, or type its name in Next Scene Name."); yield break; }
+        }
+        yield return FadeAndLoad(scene, fadeTime);
+    }
+
+    /// Fades the screen to black, then loads the scene (also used by the Level 4 cage reveal).
+    public static IEnumerator FadeAndLoad(string scene, float fadeTime)
+    {
         // black screen fade (made by code - nothing to set up)
         var canvasGO = new GameObject("FadeCanvas");
         var canvas = canvasGO.AddComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 999;
@@ -63,14 +77,7 @@ public class NextLevelGate : MonoBehaviour
         var rt = img.rectTransform; rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
         for (float t = 0; t < fadeTime; t += Time.unscaledDeltaTime) { img.color = new Color(0, 0, 0, t / fadeTime); yield return null; }
         img.color = Color.black;
-
-        if (!string.IsNullOrEmpty(nextSceneName)) SceneManager.LoadScene(nextSceneName);
-        else
-        {
-            int next = SceneManager.GetActiveScene().buildIndex + 1;
-            if (next < SceneManager.sceneCountInBuildSettings) SceneManager.LoadScene(next);
-            else Debug.LogError("NextLevelGate: there is no next scene in File > Build Settings. Add Level 2 there, or type its name in Next Scene Name.");
-        }
+        SceneManager.LoadScene(scene);
     }
 
     void OnDrawGizmos()

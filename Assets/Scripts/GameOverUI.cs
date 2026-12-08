@@ -1,33 +1,62 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// Game Over screen with Retry and Main Menu. Put on the Canvas. Drag "GameOverPanel" in.
+/// GAME OVER. When Erik has no lives left, any level calls GameOverUI.ShowAnywhere():
+/// the level's name is remembered and the "Game_Over" scene opens.
+/// In the Game_Over scene this script sits on the Canvas and its buttons call:
+///  - Retry()    -> restarts the level Erik died in, from its beginning (not the whole game)
+///  - MainMenu() -> back to the main menu
+///  - Quit()     -> closes the game
 public class GameOverUI : MonoBehaviour
 {
-    public GameObject panel;
-    public string mainMenuScene = "MainMenu";
+    public const string GameOverScene = "Game_Over";
+    public string mainMenuScene = "Main_Menu";
 
-    void Start() { if (panel != null) panel.SetActive(false); }
+    /// The level Erik was playing when he lost his last life.
+    public static string LastLevel { get; private set; }
 
-    public void Show()
+    static bool going;
+
+    /// Called by PlayerHealth when the last life is lost (works in every level - nothing to set up).
+    public static void ShowAnywhere(float delay = 1.5f)
     {
-        panel.SetActive(true);
-        Time.timeScale = 0f;
+        if (going) return;
+        going = true;
+        LastLevel = SceneManager.GetActiveScene().name;
+        var runner = new GameObject("GoToGameOver").AddComponent<GameOverUI>();
+        runner.StartCoroutine(runner.LoadGameOver(delay));
     }
 
-    public void Retry()                   // Retry button -> OnClick
+    IEnumerator LoadGameOver(float delay)
     {
-        panel.SetActive(false);
-        Time.timeScale = 1f;
-        var hp = FindObjectOfType<PlayerHealth>();
-        if (hp != null) hp.ResetLives();
-        var rm = FindObjectOfType<RespawnManager>();
-        if (rm != null) rm.RespawnWithFullHealth();
+        yield return new WaitForSecondsRealtime(delay);   // the death animation + game_over sound
+        ResetTime();
+        going = false;
+        SceneManager.LoadScene(GameOverScene);
+    }
+
+    void OnDestroy() { if (going && name == "GoToGameOver") going = false; }
+
+    public void Retry()                   // Restart Level button -> OnClick
+    {
+        ResetTime();
+        if (!string.IsNullOrEmpty(LastLevel)) SceneManager.LoadScene(LastLevel);
+        else SceneManager.LoadScene(1);   // started the Game_Over scene on its own: Level 1
     }
 
     public void MainMenu()                // Main Menu button -> OnClick
     {
-        Time.timeScale = 1f;
+        ResetTime();
         SceneManager.LoadScene(mainMenuScene);
+    }
+
+    public void Quit() { MenuActions.QuitGame(); }   // Exit Game button -> OnClick
+
+    /// A pause, slow-motion or muted cutscene must not carry over into the next scene.
+    public static void ResetTime()
+    {
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
     }
 }

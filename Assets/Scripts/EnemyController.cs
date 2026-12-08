@@ -152,7 +152,7 @@ public class EnemyController : MonoBehaviour, IDamageable
 
     System.Collections.IEnumerator PassThroughLoop()
     {
-        while (PassThrough && !IsDead)
+        while (PassThrough)                     // (keeps going after a boss is defeated: he lies there and nobody bumps into him)
         {
             // (re-checked every 0.2 s: the army spawns while the boss is still walking)
             var mine = GetComponentsInChildren<Collider2D>();
@@ -230,9 +230,21 @@ public class EnemyController : MonoBehaviour, IDamageable
         AnimBool("Dead", true);                 // Any State -> Defeat (the armies)
         ClipPlayer.Play(defeatSfx);
         if (bossBarRoot != null) bossBarRoot.SetActive(false);
-        rb.velocity = Vector2.zero;
-        rb.isKinematic = true;
-        if (col != null) col.enabled = false;
+        if (waitForScenario)
+        {
+            // a boss keeps falling until he lands (he may be killed in the air, e.g. during a jump),
+            // but nobody can stand on him or push him: Erik, Freya and Shadow walk through him
+            rb.isKinematic = false;
+            rb.velocity = new Vector2(0f, Mathf.Min(rb.velocity.y, 0f));
+            rb.constraints = RigidbodyConstraints2D.FreezePositionX | RigidbodyConstraints2D.FreezeRotation;
+            SetPassThrough(true);
+        }
+        else
+        {
+            rb.velocity = Vector2.zero;
+            rb.isKinematic = true;
+            if (col != null) col.enabled = false;
+        }
         onDied?.Invoke(this);
         if (fadeOutWhenDefeated) StartCoroutine(FadeOut());
     }
