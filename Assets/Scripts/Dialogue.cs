@@ -5,12 +5,12 @@ using TMPro; //need to use this namespace to be able to utilise the TextMesh Pro
 /// <summary>
 /// Dialogue Manager (put it on an empty object called "DialogueManager").
 ///
-/// A dialogue box (Panel) with a TextMeshPro text and a "Next" button, the
+/// A dialogue box (Panel) at the bottom of the screen with a TextMeshPro text (no Next button), the
 /// sentences are typed letter by letter with a Coroutine, and the player is frozen while talking.
 ///
 /// Added for the boss intros:
 ///  - the voice is ONE audio clip. Every sentence has a start time inside that clip ("Start Times"),
-///  - pressing the Next button OR the Next key (Enter / E) skips the rest of the current sentence:
+///  - pressing the Next key (Enter / E) skips the rest of the current sentence:
 ///    the text goes to the next sentence and the audio SEEKS to where that sentence begins,
 ///  - when the voice reaches the start of the next sentence, the text follows by itself.
 /// </summary>
@@ -59,7 +59,8 @@ public class Dialogue : MonoBehaviour
         //Both the dialogue box and the continue button should be disabled when the level begins
         //and no convo has been triggered yet
         dialogueBox.SetActive(false);
-        if (continueButton != null) continueButton.SetActive(false);
+        // no Next button: Enter / E skips (same in every level), so the old button stays hidden
+        if (continueButton != null) { continueButton.SetActive(false); continueButton = null; }
         if (playerRB == null)
         {
             var p = FindObjectOfType<PlayerHealth>();

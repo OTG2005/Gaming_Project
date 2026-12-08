@@ -1,106 +1,62 @@
+using System.Collections;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
-/// Game Over screen with Retry and Main Menu. Put on the Canvas. Drag "GameOverPanel" in.
-/// Levels without a Game Over canvas get one built by code (GameOverUI.ShowAnywhere).
+/// GAME OVER. When Erik has no lives left, any level calls GameOverUI.ShowAnywhere():
+/// the level's name is remembered and the "Game_Over" scene opens.
+/// In the Game_Over scene this script sits on the Canvas and its buttons call:
+///  - Retry()    -> restarts the level Erik died in, from its beginning (not the whole game)
+///  - MainMenu() -> back to the main menu
+///  - Quit()     -> closes the game
 public class GameOverUI : MonoBehaviour
 {
-    public GameObject panel;
+    public const string GameOverScene = "Game_Over";
     public string mainMenuScene = "Main_Menu";
 
-    bool shown;
+    /// The level Erik was playing when he lost his last life.
+    public static string LastLevel { get; private set; }
 
-    void Start() { if (panel != null && !shown) panel.SetActive(false); }
+    static bool going;
 
-    public void Show()
+    /// Called by PlayerHealth when the last life is lost (works in every level - nothing to set up).
+    public static void ShowAnywhere(float delay = 1.5f)
     {
-        shown = true;
-        if (panel != null) panel.SetActive(true);
-        Time.timeScale = 0f;              // the game_over sound comes from PlayerSounds
+        if (going) return;
+        going = true;
+        LastLevel = SceneManager.GetActiveScene().name;
+        var runner = new GameObject("GoToGameOver").AddComponent<GameOverUI>();
+        runner.StartCoroutine(runner.LoadGameOver(delay));
     }
 
-    public void Retry()                   // Retry button -> OnClick
+    IEnumerator LoadGameOver(float delay)
     {
-        shown = false;
-        Time.timeScale = 1f;
-        if (panel != null) panel.SetActive(false);
-        var hp = FindObjectOfType<PlayerHealth>(true);
-        if (hp != null) hp.RetryFromCheckpoint();            // lives back to full, back to the last checkpoint
-        else SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        yield return new WaitForSecondsRealtime(delay);   // the death animation + game_over sound
+        ResetTime();
+        going = false;
+        SceneManager.LoadScene(GameOverScene);
+    }
+
+    void OnDestroy() { if (going && name == "GoToGameOver") going = false; }
+
+    public void Retry()                   // Restart Level button -> OnClick
+    {
+        ResetTime();
+        if (!string.IsNullOrEmpty(LastLevel)) SceneManager.LoadScene(LastLevel);
+        else SceneManager.LoadScene(1);   // started the Game_Over scene on its own: Level 1
     }
 
     public void MainMenu()                // Main Menu button -> OnClick
     {
-        Time.timeScale = 1f;
+        ResetTime();
         SceneManager.LoadScene(mainMenuScene);
     }
 
-    /// Shows the Game Over screen of this level, or builds a simple one if the level has none.
-    public static GameOverUI ShowAnywhere()
+    public void Quit() { MenuActions.QuitGame(); }   // Exit Game button -> OnClick
+
+    /// A pause, slow-motion or muted cutscene must not carry over into the next scene.
+    public static void ResetTime()
     {
-        var ui = FindObjectOfType<GameOverUI>(true);
-        if (ui == null) ui = Build();
-        ui.Show();
-        return ui;
-    }
-
-    static GameOverUI Build()
-    {
-        if (FindObjectOfType<EventSystem>() == null)
-            new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
-
-        var canvasGO = new GameObject("GameOverCanvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
-        var canvas = canvasGO.GetComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 1000;
-        var scaler = canvasGO.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
-
-        var ui = canvasGO.AddComponent<GameOverUI>();
-
-        var panel = new GameObject("GameOverPanel", typeof(Image));
-        panel.transform.SetParent(canvasGO.transform, false);
-        panel.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.8f);
-        Stretch(panel.GetComponent<RectTransform>());
-        ui.panel = panel;
-
-        Font font = Resources.GetBuiltinResource<Font>("Arial.ttf");
-        Label(panel.transform, font, "GAME OVER", 110, new Vector2(0, 160), new Vector2(1200, 160), new Color(0.85f, 0.15f, 0.1f));
-        MakeButton(panel.transform, font, "Retry", new Vector2(0, -20), ui.Retry);
-        MakeButton(panel.transform, font, "Main Menu", new Vector2(0, -150), ui.MainMenu);
-        return ui;
-    }
-
-    static void Stretch(RectTransform rt)
-    {
-        rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
-        rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
-    }
-
-    static Text Label(Transform parent, Font font, string text, int size, Vector2 pos, Vector2 box, Color color)
-    {
-        var go = new GameObject(text, typeof(Text));
-        go.transform.SetParent(parent, false);
-        var t = go.GetComponent<Text>();
-        t.text = text; t.font = font; t.fontSize = size; t.color = color;
-        t.alignment = TextAnchor.MiddleCenter;
-        var rt = t.rectTransform; rt.anchoredPosition = pos; rt.sizeDelta = box;
-        return t;
-    }
-
-    static void MakeButton(Transform parent, Font font, string text, Vector2 pos, UnityEngine.Events.UnityAction onClick)
-    {
-        var go = new GameObject(text + "Button", typeof(Image), typeof(Button));
-        go.transform.SetParent(parent, false);
-        go.GetComponent<Image>().color = new Color(0.25f, 0.18f, 0.12f, 0.95f);
-        var rt = go.GetComponent<RectTransform>(); rt.anchoredPosition = pos; rt.sizeDelta = new Vector2(420, 100);
-        var b = go.GetComponent<Button>();
-        b.onClick.AddListener(() => SoundManager.Play("ui_click"));
-        b.onClick.AddListener(onClick);
-        var label = Label(go.transform, font, text, 52, Vector2.zero, Vector2.zero, Color.white);
-        Stretch(label.rectTransform);
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
     }
 }

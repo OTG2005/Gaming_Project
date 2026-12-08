@@ -3897,7 +3897,7 @@ MonoBehaviour:
   freedDragon: {fileID: 419153290}
   outroDelay: 5
   outroVideo: Outro_Cutscene
-  sceneAfterOutro: Main_Menu
+  sceneAfterOutro: Ending_Menu
   onFreed:
     m_PersistentCalls:
       m_Calls: []

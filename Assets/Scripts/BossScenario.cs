@@ -187,8 +187,7 @@ public class BossScenario : MonoBehaviour
             if (weapon != null) weapon.UnlockCrossbow();
             else Debug.LogWarning(name + ": Give Erik Crossbow is ticked but Erik has no PlayerWeapon (run Dragon Hunt > Setup Level 5).");
         }
-        // he falls over (Dying), then lies there and talks while his defeat line plays
-        // the camera zooms in on the fallen boss
+        // the camera zooms in on the fallen boss.
         // he falls over (Dying) while Erik, Freya and Shadow step back to their talk spots,
         // then he lies there and talks while his defeat dialogue runs (Lab 9 dialogue + voice)
         gathered = false;
@@ -208,21 +207,13 @@ public class BossScenario : MonoBehaviour
         if (follow != null) follow.enabled = false;
         if (cam != null) StartCoroutine(MoveCamera(cam, FocusPoint(cam), camStartSize * zoomFactor, zoomTime));
 
-        // he falls over (Dying), then lies there and talks while his defeat dialogue runs (dialogue + voice)
-        yield return new WaitForSeconds(fallTime);
-        if (defeatDialogue != null && defeatDialogue.StartDialogue())
-        {
-            boss.SetTalking(true);
-            while (defeatDialogue.IsPlaying) yield return null;
-            boss.SetTalking(false);
-        }
-        else if (defeatClip != null)                             // no dialogue set: only the voice line
-        {
-            ClipPlayer.PlayStoryVoice(defeatClip);
-            boss.SetTalking(true);
-            yield return new WaitForSeconds(Mathf.Max(0f, defeatClip.length - fallTime));
-            boss.SetTalking(false);
-        }
+        // he falls over (Dying), then lies there and talks while his defeat dialogue runs (dialogue + voice).
+        // Talk() waits for everyone to reach their talk spots and lets Erik, Freya and Shadow move again afterwards.
+        yield return new WaitForSeconds(Mathf.Max(0f, fallTime - waited));
+        while (!gathered) yield return null;
+        boss.SetTalking(true);
+        yield return StartCoroutine(Talk(defeatDialogue, defeatClip, 0f));
+        boss.SetTalking(false);
 
         // the camera goes back to how it was
         if (cam != null)

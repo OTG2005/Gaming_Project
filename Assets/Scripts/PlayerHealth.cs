@@ -21,7 +21,7 @@ public class PlayerHealth : MonoBehaviour
     public string movementScriptName = "PlayerController";
     public HealthBarUI healthBar;          // drag the HealthBar here
     public LivesUI livesUI;                // drag the Lives object here
-    public GameOverUI gameOver;            // drag the Canvas (with GameOverUI) here
+    [HideInInspector] public GameOverUI gameOver;   // not used: Game Over is its own scene (GameOverUI.ShowAnywhere)
 
     public int Health { get; private set; }
     public int Lives { get; private set; }
@@ -97,8 +97,7 @@ public class PlayerHealth : MonoBehaviour
         UpdateUI();
 
         if (Lives > 0) RespawnAtCheckpoint();
-        else if (gameOver != null) gameOver.Show();
-        else gameOver = GameOverUI.ShowAnywhere();   // levels without a Game Over canvas get one made by code
+        else GameOverUI.ShowAnywhere();   // no lives left: the Game Over scene (same in every level)
     }
 
     /// Game Over -> Retry: lives back to full, then back to the last checkpoint with full health.

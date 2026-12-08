@@ -4,17 +4,23 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 
+/// Voiced conversations of the enemies (Trap Engineer, Dagger Raider, Beast Rider...).
+/// The lines are shown in the dialogue box at the bottom of the screen (DialogueBox - the same box in
+/// every level), typed letter by letter and following the voice clip. Enter / E skips to the next line.
+/// The old speech bubble ("Dialogue Box" below) is kept hidden.
 public class DialogueManager : MonoBehaviour
 {
-    public TextMeshProUGUI textDisplay;
+    public TextMeshProUGUI textDisplay;     // old bubble text - not used any more
     private string[] dialoguesentences;
     private int index = 0;
     public float typingSpeed;
-    public GameObject dialogueBox;
-    public KeyCode nextSentenceKey;
+    public GameObject dialogueBox;          // old bubble - kept hidden
+    public KeyCode nextSentenceKey;         // extra skip key (Enter and E always work)
     public Rigidbody2D playerRb;
     [Range(0, 1)] public float bubbleTailX = 0.18f;
     private AudioSource voiceSource;
+    private TextMeshProUGUI shownText;      // the text of the bottom box while talking
+    private bool open;
 
     public static bool IsTalking { get; private set; }
 
@@ -49,7 +55,7 @@ public class DialogueManager : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        dialogueBox.SetActive(false);
+        if (dialogueBox != null) dialogueBox.SetActive(false);
     }
 
     // Stores the sentences to show
@@ -61,12 +67,13 @@ public class DialogueManager : MonoBehaviour
     // Opens the box and types the sentence letter by letter
     public IEnumerator TypeDialogue()
     {
-        dialogueBox.SetActive(true);
+        if (!open) { shownText = DialogueBox.Get().Open(); open = true; }
+        shownText.text = "";
         IsTalking = true;
         FreezePlayers(true);
         foreach (char letter in dialoguesentences[index].ToCharArray()) 
         {
-            textDisplay.text += letter;
+            shownText.text += letter;
             yield return new WaitForSeconds(typingSpeed);
         }
     }
@@ -78,14 +85,13 @@ public class DialogueManager : MonoBehaviour
         if (index < dialoguesentences.Length - 1)
         {
             index++;
-            textDisplay.text = "";
             StopAllCoroutines();
             StartCoroutine(TypeDialogue());
         }
         else
         {
-            textDisplay.text = "";
-            dialogueBox.SetActive(false);
+            StopAllCoroutines();
+            if (open) { DialogueBox.Get().Close(); open = false; }
             IsTalking = false;
             if (voiceSource != null) Destroy(voiceSource.gameObject);
             this.dialoguesentences = null;
@@ -94,12 +100,12 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
-    // Speech bubble above the speaker, with the text following the voice clip
+    // A voiced conversation in the bottom box, with the text following the voice clip
     public IEnumerator Say(Transform speaker, string[] sentences, AudioClip voice, float[] startTimes, Vector2 bubbleOffset)
     {
         voiceSource = ClipPlayer.PlayStoryVoice(voice);
         SetSentences(sentences);
-        textDisplay.text = "";
+        index = 0;
         StartCoroutine(TypeDialogue());
 
         float total = voice != null ? voice.length : 3f * sentences.Length;
@@ -107,10 +113,8 @@ public class DialogueManager : MonoBehaviour
         float timer = 0f;
         int shown = 0;
 
-        while (dialogueBox.activeSelf)
+        while (IsTalking && dialoguesentences != null)
         {
-            PlaceBubble(speaker.position + (Vector3)bubbleOffset);
-
             if (index != shown)
             {
                 shown = index;
@@ -137,24 +141,11 @@ public class DialogueManager : MonoBehaviour
         return total * i / count;
     }
 
-    // Puts the bubble above the speaker's head and keeps it on screen
-    void PlaceBubble(Vector3 aboveHead)
-    {
-        RectTransform box = dialogueBox.GetComponent<RectTransform>();
-        Vector3 tip = Camera.main.WorldToScreenPoint(aboveHead);
-        float width = box.rect.width * box.lossyScale.x;
-        float height = box.rect.height * box.lossyScale.y;
-        Vector3 pos = tip + new Vector3(width * (0.5f - bubbleTailX), height * 0.5f, 0f);
-
-        pos.x = Mathf.Clamp(pos.x, width * 0.5f, Screen.width - width * 0.5f);
-        pos.y = Mathf.Clamp(pos.y, height * 0.5f, Screen.height - height * 0.5f);
-        box.position = pos;
-    }
-
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKeyDown(nextSentenceKey))
+        if (!IsTalking || PauseMenu.IsPaused) return;
+        if (DialogueBox.SkipPressed() || (nextSentenceKey != KeyCode.None && Input.GetKeyDown(nextSentenceKey)))
         {
             NextSentence();
         }

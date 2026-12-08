@@ -29,11 +29,10 @@ namespace DragonHunt.Common
             if (!string.IsNullOrEmpty(name)) SoundManager.Play(name, volume);
         }
 
-        /// Makes Freya say a line (calls Say(string) on your Freya object, if it has one).
+        /// Makes Freya say a line (shown in the dialogue box at the bottom of the screen).
         public static void FreyaSay(string line, string voiceSound = "")
         {
-            var freya = GameObject.Find("Freya");
-            if (freya != null) freya.SendMessage("Say", line, SendMessageOptions.DontRequireReceiver);
+            FreyaSays.Line(line);
             Sfx(voiceSound);
         }
 

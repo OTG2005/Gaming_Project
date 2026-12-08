@@ -2120,7 +2120,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7faab89709e4f5140834bae2aaf7ba7a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  musicName: bgm_level1_gate_loop
+  musicName: bgm_lvl_2
   musicVolume: 0.855
   ambienceNames: []
   ambienceVolume: 0.755

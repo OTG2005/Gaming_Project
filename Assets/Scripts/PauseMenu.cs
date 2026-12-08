@@ -5,10 +5,13 @@ using UnityEngine.SceneManagement;
 public class PauseMenu : MonoBehaviour
 {
     public GameObject pausePanel;
-    public string mainMenuScene = "MainMenu";
+    public string mainMenuScene = "Main_Menu";
     public static bool IsPaused { get; private set; }
 
     void Start() { Resume(); }
+
+    // leaving the level while paused must not leave the game "paused" in the next scene
+    void OnDestroy() { IsPaused = false; Time.timeScale = 1f; }
 
     void Update()
     {
@@ -40,6 +43,7 @@ public class PauseMenu : MonoBehaviour
     public void MainMenu()                // Main Menu button → OnClick
     {
         Time.timeScale = 1f;
+        IsPaused = false;
         SceneManager.LoadScene(mainMenuScene);
     }
 }

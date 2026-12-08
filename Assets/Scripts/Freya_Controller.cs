@@ -124,9 +124,9 @@ public class Freya_Controller : MonoBehaviour
     void FixedUpdate()
     {
         if (player == null) { StopX(); return; }
-        if (DialogueManager.SomeoneIsTalking(bossDialogue)) { StopX(); return; }
         if (hitReactTimer > 0f) return;                    // being knocked back
-        if (talkHold) { MoveToTalkSpot(); return; }
+        if (talkHold) { MoveToTalkSpot(); return; }        // walking to / standing at her talk spot comes first
+        if (DialogueManager.SomeoneIsTalking(bossDialogue)) { StopX(); return; }
         if (target == null && !player.gameObject.activeInHierarchy) { StopX(); return; }
 
         float goalX, speed = runSpeed;

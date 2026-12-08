@@ -1,20 +1,18 @@
-
-using System.Collections;
 using UnityEngine;
 using TMPro;
 
+/// Freya warns Erik (e.g. about the Shield Bearer). The line is shown in the dialogue box at the
+/// bottom of the screen (DialogueBox), like every other line in the game. The old panel stays hidden.
 public class FreyaWarningDialogue : MonoBehaviour
 {
-    public GameObject dialoguePanel;
+    public GameObject dialoguePanel;       // old panel - no longer shown
     public TMP_Text dialogueText;
 
     [TextArea(2, 4)]
     public string warningMessage =
-        "WATCH OUT, ERIK! He's blocking from the front. Try to get behind him!";
+        "WATCH OUT, ERIK! He blocks hits from the front. Get behind him!";
 
     public float displayDuration = 4f;
-
-    private Coroutine dialogueCoroutine;
 
     void Awake()
     {
@@ -24,26 +22,6 @@ public class FreyaWarningDialogue : MonoBehaviour
 
     public void ShowWarning()
     {
-        if (dialoguePanel == null || dialogueText == null)
-        {
-            Debug.LogError("Freya dialogue references are missing!");
-            return;
-        }
-
-        dialogueText.text = warningMessage;
-        dialoguePanel.SetActive(true);
-
-        if (dialogueCoroutine != null)
-            StopCoroutine(dialogueCoroutine);
-
-        dialogueCoroutine = StartCoroutine(HideDialogue());
-    }
-
-    IEnumerator HideDialogue()
-    {
-        yield return new WaitForSeconds(displayDuration);
-
-        dialoguePanel.SetActive(false);
-        dialogueCoroutine = null;
+        DialogueBox.Say("Freya", warningMessage, Mathf.Max(displayDuration, FreyaCallout.ReadTime(warningMessage)));
     }
 }

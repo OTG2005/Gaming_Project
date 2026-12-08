@@ -40,7 +40,7 @@ public class RareDragonCage : MonoBehaviour
     [Tooltip("Video in a Resources folder. Empty = no cutscene.")]
     public string outroVideo = "Outro_Cutscene";
     [Tooltip("Scene loaded when the cutscene ends (or is skipped).")]
-    public string sceneAfterOutro = "Main_Menu";
+    public string sceneAfterOutro = "Ending_Menu";
     public UnityEvent onFreed = new UnityEvent();
 
     public int Hits { get; private set; }
