@@ -16,7 +16,7 @@ using UnityEngine;
 ///   20-23 rear up, roar, FIRE, recover (breath attack)
 ///   24    hurt                     25    knocked down (defeat)  26-27 getting up
 ///
-/// Same set-up as Lab 3: Speed / Height / Grounded parameters, a "Jumping Motion" blend tree on
+/// Set-up: Speed / Height / Grounded parameters, a "Jumping Motion" blend tree on
 /// Height (Fall = -1, Jump = 1), no exit time and 0 transition duration on the movement arrows.
 /// </summary>
 [InitializeOnLoad]
@@ -85,7 +85,7 @@ public static class ShadowAnimationBuilder
         var sDefeat = State(sm, "Defeat", defeat, new Vector3(800, 200));
         sm.defaultState = sIdle;
 
-        // Lab 3 Exercise #09 - "Jumping Motion" blend tree on Height
+        // "Jumping Motion" blend tree on Height
         var air = ctrl.CreateBlendTreeInController("JumpingMotion", out BlendTree tree, 0);
         tree.blendType = BlendTreeType.Simple1D;
         tree.blendParameter = "Height";
@@ -94,7 +94,7 @@ public static class ShadowAnimationBuilder
         tree.AddChild(jump, 1f);
         MoveState(sm, air, new Vector3(300, -110));
 
-        // movement (no exit time, 0 duration - Lab 3 "Important Note")
+        // movement (no exit time, 0 duration)
         Go(sIdle, sRun, c => c.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed"));
         Go(sRun, sStop, c => c.AddCondition(AnimatorConditionMode.Less, 0.1f, "Speed"));
         Go(sStop, sRun, c => c.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed"));

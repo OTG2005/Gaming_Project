@@ -172,7 +172,7 @@ public static class Level5Setup
         var warArmy   = BuildArmyPrefab(WarArmyPrefab, "WarlordArmy", Chars + "warlord/warlord_army_spritesheet.png",
                                         warArmyCtrl, enemyLayer, ground, 1.9f, new Vector2(0.7f, 1.4f), new Vector2(0f, -0.15f), isCrossbow: false, bolt: bolt);
 
-        // ---- the dialogue box (Lab 9) used by the boss intros
+        // ---- the dialogue box used by the boss intros
         Dialogue dialogue = SetupDialogueUI(scene, all, canvas, erik);
 
         // ---- the story: checkpoints, armies, boss scenarios
@@ -335,7 +335,7 @@ public static class Level5Setup
         }
     }
 
-    // ============================================================== intro dialogues (Lab 9)
+    // ============================================================== intro dialogues
     // Each sentence + the second of the ONE intro recording where it starts.
     static readonly string[] CrossbowIntroText =
     {
@@ -424,7 +424,7 @@ public static class Level5Setup
     }
 
     // The dialogue box: reuses the existing DialoguePanel / DialogueSentences (and the DialogueManager
-    // object) of Level 5, adds a "Next" button and the Dialogue script (Lab 9, Exercise 25).
+    // object) of Level 5, adds a "Next" button and the Dialogue script.
     static Dialogue SetupDialogueUI(Scene scene, List<GameObject> all, Canvas canvas, GameObject erik)
     {
         if (canvas == null) { log.Add("Dialogue box NOT set up: there is no Canvas"); return null; }
@@ -602,7 +602,7 @@ public static class Level5Setup
         Dirty(rb);
     }
 
-    // Erik: PlayerShooting (the crossbow, Lab 9 Exercise 27) with its ShootingPoint and the ErikBolt prefab,
+    // Erik: PlayerShooting (the crossbow) with its ShootingPoint and the ErikBolt prefab,
     // and PlayerWeapon (axe <-> crossbow). The crossbow is only unlocked when the Crossbow Hunter is defeated.
     static void SetupErikWeapons(GameObject erik)
     {

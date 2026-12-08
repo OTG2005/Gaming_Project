@@ -25,18 +25,19 @@ public class BeastRider : MonoBehaviour, IDamageable
     public AudioSource growlSound;
     public FreyaCallout freya;             // drag Freya here so she shouts the warning
 
-    [Header("Escort mode (never attacks Erik)")]
+    [Header("Escort mode")]
     public bool escortMode = false;        // tick: he only walks the captive dragon to the ship
     public Transform escortTo;             // where he walks to (the ShipPoint)
     public float escortSpeed = 3f;
     public float escortStartRange = 22f;   // starts walking when Erik is this close
+    public bool waitForTrigger = false;
     public float boardTime = 2.5f;         // seconds to climb into the ship
 
-    [Header("Farewell (Lab 9 Dialogue Manager)")]
+    [Header("Farewell")]
     public DialogueManager dialogueManager;
     public AudioClip farewellClip;         // the text-to-speech voice file
-    public float talkRange = 10f;          // waits at the ship until Erik is this close
-    public Vector2 bubbleOffset = new Vector2(0f, 3.5f);   // where the speech bubble sits, above his head
+    public Vector2 bubbleOffset = new Vector2(0f, 3.1f);
+    public float[] farewellStartTimes = { 0f, 3.24f, 6.26f };
     public string[] farewellSentences =
     {
         "Too slow, little Viking.",
@@ -44,16 +45,18 @@ public class BeastRider : MonoBehaviour, IDamageable
         "If you want it back... come to Vorgrim. If you dare."
     };
 
-    enum State { Idle, Warn, Charge, Rest, Escort, Speak, Dead }
+    enum State { Idle, Warn, Charge, Rest, Escort, WaitAtShip, Speak, Dead }
     State state = State.Idle;
 
     Rigidbody2D rb; SpriteRenderer sr; Animator anim;
     Transform player;
     int health; float timer; float startX; float dir;
+    bool saidFarewell;
     string current = "";
 
     public System.Action<BeastRider> onDied;   // used by EnemyWave
 
+    // Gets the components and sets his health
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>(); sr = GetComponent<SpriteRenderer>(); anim = GetComponent<Animator>();
@@ -61,14 +64,31 @@ public class BeastRider : MonoBehaviour, IDamageable
         health = maxHealth;
     }
 
+    // Finds Erik, Freya and the Dialogue Manager
     void Start()
     {
         var p = FindObjectOfType<PlayerHealth>();
         if (p != null) player = p.transform;
         if (freya == null) freya = FindObjectOfType<FreyaCallout>();
         if (dialogueManager == null) dialogueManager = FindObjectOfType<DialogueManager>();
+        PassThroughAllies();
     }
 
+    // Freya and Shadow pass through him instead of colliding
+    void PassThroughAllies()
+    {
+        Collider2D myCol = GetComponent<Collider2D>();
+        if (myCol == null) return;
+        foreach (Freya_Controller f in FindObjectsOfType<Freya_Controller>())
+            foreach (Collider2D c in f.GetComponentsInChildren<Collider2D>())
+                Physics2D.IgnoreCollision(myCol, c);
+        foreach (Shadow s in FindObjectsOfType<Shadow>())
+            if (s.team == Shadow.Team.Ally)
+                foreach (Collider2D c in s.GetComponentsInChildren<Collider2D>())
+                    Physics2D.IgnoreCollision(myCol, c);
+    }
+
+    // Charge pattern: idle, warn, charge, rest (escort mode has its own logic)
     void Update()
     {
         if (state == State.Dead || player == null) return;
@@ -98,24 +118,23 @@ public class BeastRider : MonoBehaviour, IDamageable
         }
     }
 
+    // Escort mode: walk the dragon to the ship and wait there
     void UpdateEscort()
     {
-        if (state == State.Speak) return;          // the Farewell coroutine is in charge
+        if (state == State.Speak || state == State.WaitAtShip) return;
         if (state != State.Escort)
         {
             Play(idleState);
-            if (escortTo != null && Mathf.Abs(player.position.x - transform.position.x) < escortStartRange)
+            if (!waitForTrigger && escortTo != null && Mathf.Abs(player.position.x - transform.position.x) < escortStartRange)
                 state = State.Escort;
             return;
         }
         float dx = escortTo.position.x - transform.position.x;
         if (Mathf.Abs(dx) < 0.3f)
         {
-            // reached the ship: say the farewell to Erik, then climb aboard
-            state = State.Speak;
             rb.velocity = Vector2.zero;
+            state = State.WaitAtShip;
             Play(idleState);
-            StartCoroutine(Farewell());
             return;
         }
         dir = Mathf.Sign(dx);
@@ -123,55 +142,55 @@ public class BeastRider : MonoBehaviour, IDamageable
         Play(runState);
     }
 
-    // Lab 9: coroutine + Dialogue Manager (Erik presses E to read the next sentence)
+    // Called by the trigger: start walking to the ship
+    public void StartEscort()
+    {
+        waitForTrigger = false;
+        if (escortMode && escortTo != null && state == State.Idle) state = State.Escort;
+    }
+
+    // Called by levelend: stop and say the farewell
+    public void StartFarewell()
+    {
+        if (!escortMode || saidFarewell || state == State.Speak || state == State.Dead) return;
+        state = State.Speak;
+        rb.velocity = new Vector2(0f, rb.velocity.y);
+        Play(idleState);
+        StartCoroutine(Farewell());
+    }
+
+    // Says the farewell lines, then boards the ship
     System.Collections.IEnumerator Farewell()
     {
-        // wait at the ship until Erik comes close
-        while (Vector2.Distance(player.position, transform.position) > talkRange)
-            yield return null;
-
         Face(player.position.x - transform.position.x);
-        ClipPlayer.PlayStoryVoice(farewellClip);
 
         if (dialogueManager != null)
         {
-            // share the voice clip's time between the sentences (3 seconds each if there is no clip)
-            float timePerSentence = farewellClip != null ? farewellClip.length / farewellSentences.Length : 3f;
-
-            dialogueManager.SetSentences(farewellSentences);
-            StartCoroutine(dialogueManager.TypeDialogue());
-            for (int i = 0; i < farewellSentences.Length; i++)
-            {
-                // keep the speech bubble above his head while this sentence shows
-                for (float t = 0f; t < timePerSentence; t += Time.deltaTime)
-                {
-                    MoveBubble();
-                    yield return null;
-                }
-                if (dialogueManager.dialogueBox.activeSelf)   // E may already have skipped to the end
-                    dialogueManager.NextSentence();           // next sentence, or close the box after the last one
-            }
+            yield return StartCoroutine(dialogueManager.Say(transform, farewellSentences, farewellClip, farewellStartTimes, bubbleOffset));
         }
         else if (farewellClip != null)
         {
+            ClipPlayer.PlayStoryVoice(farewellClip);
             yield return new WaitForSeconds(farewellClip.length);
         }
 
-        // climb aboard the ship (the dragon follows him in)
+        saidFarewell = true;
+        Board();
+    }
+
+    // Turns off his physics and starts the boarding animation
+    void Board()
+    {
         state = State.Dead;
         rb.velocity = Vector2.zero;
         rb.isKinematic = true;
         GetComponent<Collider2D>().enabled = false;
+        Face(escortTo.position.x - transform.position.x);
+        Play(runState);
         StartCoroutine(BoardShip());
     }
 
-    // the bubble is on the screen (Canvas), so turn the point above his head into a screen position
-    void MoveBubble()
-    {
-        Vector3 aboveHead = transform.position + (Vector3)bubbleOffset;
-        dialogueManager.dialogueBox.transform.position = Camera.main.WorldToScreenPoint(aboveHead);
-    }
-
+    // Moves him at charge or escort speed
     void FixedUpdate()
     {
         float vx = state == State.Charge ? dir * chargeSpeed
@@ -179,6 +198,7 @@ public class BeastRider : MonoBehaviour, IDamageable
         rb.velocity = new Vector2(vx, rb.velocity.y);
     }
 
+    // Growls and shakes before charging
     void StartWarn(float dx)
     {
         dir = Mathf.Sign(dx);
@@ -188,15 +208,18 @@ public class BeastRider : MonoBehaviour, IDamageable
         if (freya != null) freya.Say("Watch the charge!");
     }
 
+    // Flips the sprite to face a direction
     void Face(float dx)
     {
         // the sprite sheet faces RIGHT; flip when the player is to the left
         if (Mathf.Abs(dx) > 0.05f) sr.flipX = dx < 0f;
     }
 
+    // Touching Erik hurts him
     void OnCollisionEnter2D(Collision2D c) { HurtPlayer(c.collider); }
     void OnCollisionStay2D(Collision2D c)  { HurtPlayer(c.collider); }
 
+    // Damages Erik on contact (not in escort mode)
     void HurtPlayer(Collider2D other)
     {
         if (state == State.Dead || escortMode) return;
@@ -204,6 +227,7 @@ public class BeastRider : MonoBehaviour, IDamageable
         if (hp != null) hp.TakeDamage(contactDamage, transform.position);
     }
 
+    // Takes damage from Erik's attacks
     public void TakeDamage(int amount, Vector2 from)
     {
         if (state == State.Dead || escortMode) return;   // the escort can't be stopped: the hunters escape
@@ -211,6 +235,7 @@ public class BeastRider : MonoBehaviour, IDamageable
         Play(hitState);
         if (health <= 0) Die();
     }
+    // Defeated: stop, disable collisions and fade out
     void Die()
     {
         state = State.Dead;
@@ -221,12 +246,13 @@ public class BeastRider : MonoBehaviour, IDamageable
         StartCoroutine(FadeOut());
     }
 
-    // Lab 9: a coroutine spreads the effect over time - move up to the ship, get smaller, fade out
+    // Moves him into the ship while he shrinks and fades, then hides him
     System.Collections.IEnumerator BoardShip()
     {
         Vector3 start = transform.position;
         Vector3 startScale = transform.localScale;
-        for (float t = 0f; t < 1f; t += Time.deltaTime / boardTime)
+        float time = Mathf.Max(boardTime, Vector2.Distance(start, escortTo.position) / escortSpeed);
+        for (float t = 0f; t < 1f; t += Time.deltaTime / time)
         {
             transform.position = Vector3.Lerp(start, escortTo.position, t);
             transform.localScale = Vector3.Lerp(startScale, startScale * 0.25f, t);
@@ -236,6 +262,7 @@ public class BeastRider : MonoBehaviour, IDamageable
         gameObject.SetActive(false);
     }
 
+    // Fades the sprite out, then hides him
     System.Collections.IEnumerator FadeOut()
     {
         // knocked out and runs away (no blood) – just fade
@@ -244,12 +271,14 @@ public class BeastRider : MonoBehaviour, IDamageable
         gameObject.SetActive(false);
     }
 
+    // Plays an animation (only if it is not already playing)
     void Play(string s)
     {
         if (anim == null || s == current) return;
         anim.Play(s, 0, 0f); current = s;
     }
 
+    // Shows his notice range in the Scene view
     void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;

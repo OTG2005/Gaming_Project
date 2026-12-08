@@ -3,9 +3,9 @@ using UnityEngine;
 using TMPro; //need to use this namespace to be able to utilise the TextMesh Pro data types and functions
 
 /// <summary>
-/// Lab 9, Exercise #25 - Dialogue Manager (put it on an empty object called "DialogueManager").
+/// Dialogue Manager (put it on an empty object called "DialogueManager").
 ///
-/// Same as the lab: a dialogue box (Panel) with a TextMeshPro text and a "Next" button, the
+/// A dialogue box (Panel) with a TextMeshPro text and a "Next" button, the
 /// sentences are typed letter by letter with a Coroutine, and the player is frozen while talking.
 ///
 /// Added for the boss intros:
@@ -45,6 +45,7 @@ public class Dialogue : MonoBehaviour
     /// called once when the last sentence has been closed
     public System.Action onDialogueFinished;
 
+    // Adds the AudioSource that plays the voice
     void Awake()
     {
         voice = gameObject.AddComponent<AudioSource>();
@@ -52,6 +53,7 @@ public class Dialogue : MonoBehaviour
         voice.spatialBlend = 0f;
     }
 
+    // Hides the box and finds Erik
     void Start()
     {
         //Both the dialogue box and the continue button should be disabled when the level begins
@@ -94,6 +96,7 @@ public class Dialogue : MonoBehaviour
             playerRB.constraints = RigidbodyConstraints2D.FreezePositionX | RigidbodyConstraints2D.FreezePositionY; //freezing the player in place
         }
         if (playerHealth != null) playerHealth.SetMovement(false);
+        DialogueManager.FreezePlayers(true);
         sentenceStart = Time.time;
         SeekVoice(0); //the recording starts with the first sentence
         typing = StartCoroutine(TypeDialogue());
@@ -151,6 +154,7 @@ public class Dialogue : MonoBehaviour
             this.voiceClip = null;
             this.startTimes = null;
             index = 0; //reset the index
+            DialogueManager.FreezePlayers(false);
             if (playerRB != null) playerRB.constraints = savedConstraints; //unfreeze the player (rotation stays frozen as it was before)
             if (playerHealth != null && !playerHealth.IsDead) playerHealth.SetMovement(true);
             IsTalking = false;
@@ -158,6 +162,7 @@ public class Dialogue : MonoBehaviour
         }
     }
 
+    // Next key skips a sentence; the text follows the voice by itself
     void Update()
     {
         if (!IsTalking || PauseMenu.IsPaused) return;
@@ -187,6 +192,7 @@ public class Dialogue : MonoBehaviour
     }
 
     bool closing;
+    // Waits a moment after the voice ends, then closes the box
     IEnumerator CloseAfterPause()
     {
         if (closing) yield break;

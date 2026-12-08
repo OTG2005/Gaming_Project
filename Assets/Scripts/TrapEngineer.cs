@@ -17,13 +17,27 @@ public class TrapEngineer : MonoBehaviour, IDamageable
     public string throwSound = "sfx_trap_throw";
     public string defeatSound = "beast_defeat";
 
+    [Header("Ambush")]
+    public bool waitForPlayer = false;
+
+    [Header("Intro dialogue (said once, the first time Erik comes close)")]
+    public DialogueManager dialogueManager;
+    public AudioClip introClip;
+    public string[] introSentences;
+    public float[] introStartTimes;
+    public float talkRange = 6f;
+    public Vector2 bubbleOffset = new Vector2(0f, 1.5f);
+
     PlayerHealth player;
     SpriteRenderer sprite;
     Animator animator;
     int health;
     float throwTimer = 1f;
     float netTimer;
+    bool saidIntro;
+    bool talking;
 
+    // Gets the components and finds Erik, Freya and the Dialogue Manager
     void Start()
     {
         player = FindObjectOfType<PlayerHealth>();
@@ -32,14 +46,31 @@ public class TrapEngineer : MonoBehaviour, IDamageable
         GetComponent<Rigidbody2D>().freezeRotation = true;
         health = maxHealth;
         if (freya == null) freya = FindObjectOfType<FreyaCallout>();
+        if (dialogueManager == null) dialogueManager = FindObjectOfType<DialogueManager>();
     }
 
+    // Says the intro, aims and throws rings at Erik, nets the dragon over time
     void Update()
     {
         if (health <= 0 || player == null) return;
 
         bool aiming = animator.GetBool("Aiming");
         Vector2 distance = player.transform.position - transform.position;
+
+        if (waitForPlayer) return;
+
+        if (!saidIntro && introSentences != null && introSentences.Length > 0 && distance.magnitude <= talkRange)
+        {
+            saidIntro = true;
+            StartCoroutine(Intro());
+        }
+
+        if (talking || DialogueManager.IsTalking)
+        {
+            if (aiming) animator.SetBool("Aiming", false);
+            return;
+        }
+
         if (player.IsDead || !player.isActiveAndEnabled || distance.magnitude > attackRange)
         {
             if (aiming)
@@ -75,6 +106,36 @@ public class TrapEngineer : MonoBehaviour, IDamageable
         }
     }
 
+    // Faces Erik and says the intro lines
+    System.Collections.IEnumerator Intro()
+    {
+        talking = true;
+        float dx = player.transform.position.x - transform.position.x;
+        sprite.flipX = spriteFacesRight ? dx < 0f : dx > 0f;
+        if (dialogueManager != null)
+            yield return StartCoroutine(dialogueManager.Say(transform, introSentences, introClip, introStartTimes, bubbleOffset));
+        else if (introClip != null)
+        {
+            ClipPlayer.PlayStoryVoice(introClip);
+            yield return new WaitForSeconds(introClip.length);
+        }
+        throwTimer = aimTime;
+        talking = false;
+    }
+
+    // Called by the AmbushTrigger: start fighting and say the intro
+    public void WakeUp()
+    {
+        if (health <= 0) return;
+        waitForPlayer = false;
+        if (!saidIntro && introSentences != null && introSentences.Length > 0)
+        {
+            saidIntro = true;
+            StartCoroutine(Intro());
+        }
+    }
+
+    // Throws a spiked ring at Erik
     void ThrowRing()
     {
         animator.SetBool("Aiming", false);
@@ -93,20 +154,24 @@ public class TrapEngineer : MonoBehaviour, IDamageable
         SoundManager.Play(throwSound);
     }
 
+    // Touching him hurts Erik
     void OnCollisionEnter2D(Collision2D collision)
     {
         OnCollisionStay2D(collision);
     }
 
+    // Damages Erik while touching (not while talking)
     void OnCollisionStay2D(Collision2D collision)
     {
         PlayerHealth otherPlayer = collision.collider.GetComponentInParent<PlayerHealth>();
-        if (health > 0 && otherPlayer != null) otherPlayer.TakeDamage(contactDamage, transform.position, false);
+        if (health > 0 && !talking && otherPlayer != null) otherPlayer.TakeDamage(contactDamage, transform.position, false);
     }
 
+    // Takes damage, flashes red, and is destroyed at 0 health
     public void TakeDamage(int amount, Vector2 from)
     {
         if (health <= 0) return;
+        waitForPlayer = false;
         health -= amount;
         if (health > 0)
         {
@@ -128,6 +193,7 @@ public class TrapEngineer : MonoBehaviour, IDamageable
         Destroy(gameObject, 0.65f);
     }
 
+    // Sets the sprite colour back to normal
     void ResetColor()
     {
         sprite.color = Color.white;

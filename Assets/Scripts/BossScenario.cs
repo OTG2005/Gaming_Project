@@ -37,7 +37,7 @@ public class BossScenario : MonoBehaviour
     public bool requireArmyCleared = true;  // the fight only starts when the whole army is defeated
 
     [Header("Voice lines")]
-    public NPCDialogue introDialogue;       // the intro as a dialogue box + voice (Lab 9). Empty = only introClip
+    public NPCDialogue introDialogue;       // the intro as a dialogue box + voice. Empty = only introClip
     public AudioClip introClip;             // at the meet checkpoint (once) - used when there is no introDialogue
     public AudioClip afterArmyClip;         // at the fight checkpoint
     public AudioClip damage25Clip;          // 25% of his health gone  (attack voice)
@@ -53,7 +53,7 @@ public class BossScenario : MonoBehaviour
     [Header("When the boss is defeated")]
     [Tooltip("Crossbow Hunter: he gives Erik his crossbow -> Erik switches to the crossbow sprite sheet (PlayerWeapon).")]
     public bool giveErikCrossbow = false;
-    public NPCDialogue defeatDialogue;      // what the boss says while he lies there (dialogue box + voice, Lab 9)
+    public NPCDialogue defeatDialogue;      // what the boss says while he lies there (dialogue box + voice)
     public float fallTime = 1.2f;           // how long he takes to fall over before he starts talking
     [Range(0.2f, 1f)] public float zoomFactor = 0.5f;   // camera zoom on the fallen boss (0.5 = twice as close)
     public float zoomTime = 0.8f;
@@ -195,7 +195,7 @@ public class BossScenario : MonoBehaviour
         if (follow != null) follow.enabled = false;
         if (cam != null) StartCoroutine(MoveCamera(cam, FocusPoint(cam), camStartSize * zoomFactor, zoomTime));
 
-        // he falls over (Dying), then lies there and talks while his defeat dialogue runs (Lab 9 dialogue + voice)
+        // he falls over (Dying), then lies there and talks while his defeat dialogue runs (dialogue + voice)
         yield return new WaitForSeconds(fallTime);
         if (defeatDialogue != null && defeatDialogue.StartDialogue())
         {

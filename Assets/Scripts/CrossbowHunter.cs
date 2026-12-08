@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// The Crossbow Hunter (boss) and his army soldiers. Inherits the Lab 6 EnemyController super class.
+/// The Crossbow Hunter (boss) and his army soldiers. Inherits the EnemyController super class.
 ///
 /// Fight pattern (easy to read for the player):
 ///   AIM    - he raises the crossbow, the glint flashes (warning)
@@ -129,7 +129,7 @@ public class CrossbowHunter : EnemyController
         float vx = 0f;
         if (state == State.Idle && patrol && !SeesErik())
         {
-            // Lab 6 walking enemy: walk, and flip at the end of the path / edge of the ground
+            // Walking enemy: walk, and flip at the end of the path / edge of the ground
             if (transform.position.x > startX + patrolDistance) patrolDir = -1;
             if (transform.position.x < startX - patrolDistance) patrolDir = 1;
             if (!HasGroundAhead(patrolDir)) patrolDir = -patrolDir;
